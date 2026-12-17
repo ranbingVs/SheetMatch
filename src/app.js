@@ -1,0 +1,126 @@
+const {createApp,ref,computed,shallowRef,watch,markRaw,h}=Vue;
+const paths={
+  shield:'M12 3 4 6v6q1 6 8 9 7-3 8-9V6Z M8.8 11.8l2.1 2.1 4.6-4.6',
+  export:'M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5',
+  upload:'M12 16V4 M7 9l5-5 5 5 M4 15v5h16v-5',
+  rules:'M3 7h10m4 0h4M3 17h4m4 0h10M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  x:'M6 6l12 12M18 6 6 18',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',
+  link:'M9 14l6-5m-4-2 2-2a5 5 0 0 1 7 7l-3 3m-6 3-1 1a5 5 0 0 1-7-7l3-3',
+  change:'M4 10a8 8 0 0 1 14-3l2 3M20 5v5h-5M20 14a8 8 0 0 1-14 3l-2-3M4 19v-5h5',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.5',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
+  tick:'M4 12l5 5L20 6',arrow:'M6 10l6 6 6-6'
+};
+const Icon=({name})=>h('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true},[h('path',{d:paths[name]})]);
+createApp({components:{Icon},render,setup(){
+  const lang=ref(navigator.language.startsWith('zh')?'zh':'en');
+  try{lang.value=localStorage.getItem('sheetmatch-lang')||lang.value}catch{}
+  const t=(zh,en)=>lang.value==='zh'?zh:en;
+  watch(lang,()=>{try{localStorage.setItem('sheetmatch-lang',lang.value)}catch{};error.value=''});
+  const names=computed(()=>t(['订单金额','收款金额'],['Order amount','Payment amount']));
+  const types=computed(()=>t(['订单表','收款表'],['Orders','Payments']));
+  const labels=computed(()=>t({all:'全部',match:'已匹配',diff:'金额差异',left:'仅订单',right:'仅收款',dup:'重复待核',invalid:'数据异常'},
+    {all:'All',match:'Matched',diff:'Difference',left:'Orders only',right:'Payments only',dup:'Duplicates',invalid:'Invalid'}));
+  const files=ref([null,null]),sample=ref(false),busy=ref(''),error=ref(''),hover=ref(-1),filter=ref('all'),query=ref(''),page=ref(1),per=ref(10);
+  const ruleDlg=ref(null),detailDlg=ref(null),helpDlg=ref(null),item=shallowRef(null),draft=ref({}),tolerance=ref(0),fold=ref(false);
+  const sheet=i=>files.value[i]?.sheets[files.value[i].idx];
+  function select(i,idx){
+    const file=files.value[i];file.idx=idx;
+    file.map=guess(sheet(i).headers,i);
+    files.value[1-i]?.map.keys.splice(1);
+    resetView();
+  }
+  function resetView(){filter.value='all';query.value='';page.value=1;error.value=''}
+  function clear(){files.value=[null,null];sample.value=false;tolerance.value=0;fold.value=false;resetView()}
+  function example(){
+    clear();sample.value=true;
+    files.value=[sampleOrders,samplePayments].map((rows,i)=>{
+      const tab=table(rows);
+      return {name:['orders.csv','payments.csv'][i],idx:0,sheets:markRaw([{name:'CSV',...tab}]),map:guess(tab.headers,i)};
+    });
+  }
+  example();
+  const mappingError=computed(()=>files.value.some(f=>f && f.map.keys.includes(f.map.amount)));
+  const result=computed(()=>{
+    if(files.value.includes(null)||mappingError.value)return null;
+    return reconcile([sheet(0),sheet(1)],files.value.map(f=>f.map),tolerance.value,fold.value);
+  });
+  const shown=computed(()=>{
+    const q=query.value.trim().toLowerCase();
+    return result.value?.rows.filter(r=>(filter.value==='all'||filter.value===r.status||(filter.value==='review'&&r.status!=='match'))&&(!q||r.search.includes(q)))||[];
+  });
+  const tabs=computed(()=>['all',...statuses.filter(s=>result.value?.counts[s]||s==='match'||s==='diff')]);
+  const pages=computed(()=>Math.max(1,Math.ceil(shown.value.length/per.value)));
+  const visible=computed(()=>shown.value.slice((page.value-1)*per.value,page.value*per.value));
+  watch([query,filter,per,result],()=>page.value=1);
+  watch(result,()=>{if(filter.value!=='review'&&!tabs.value.includes(filter.value))filter.value='all'});
+  const notes=r=>{
+    if(r.blank)return t('匹配字段为空，未自动对齐','Missing key. Not matched.');
+    if(r.status==='dup')return t('同一键有多行，请逐条核查','Multiple rows share this key. Review individually.')+(r.badAmount?t('（含无效金额）',' Invalid amount present.'):'');
+    if(r.badAmount)return t('金额为空或格式不支持','Missing or invalid amount');
+    if(r.status==='left')return t('收款表中未找到此键','Key absent from payments');
+    if(r.status==='right')return t('订单表中未找到此键','Key absent from orders');
+    if(r.status==='match')return r.delta===0?t('金额一致','Exact match'):t('差额在容差内','Within tolerance');
+    return r.delta>0?t('收款高于订单金额','Payment exceeds order amount'):t('收款低于订单金额','Payment below order amount');
+  };
+  function info(r){item.value=r;detailDlg.value.showModal()}
+  const paint=()=>new Promise(resolve=>setTimeout(resolve,35));
+  async function load(i,list){
+    hover.value=-1;if(busy.value||!list?.length)return;
+    const inputs=Array.from(list);
+    if(inputs.length>2){error.value=t('请一次选择一到两个文件。','Choose one or two files.');return}
+    busy.value=t('正在读取表格…','Reading files…');error.value='';
+    try{
+      await paint();
+      const ready=[];
+      for(const f of inputs)ready.push({name:f.name,sheets:markRaw(await readSheets(f,ExcelJS,Papa,t)),idx:0});
+      if(sample.value||ready.length===2)clear();
+      for(let j=0;j<ready.length;j++){
+        const dest=(i+j)%2;
+        files.value[dest]=ready[j];select(dest,0);
+      }
+    }catch(e){error.value=t('导入失败。','Import failed. ')+(e.message?.includes('xlsx')||/[\u4e00-\u9fff]|^Use |^Check |^Include |^Split |^Worksheet/.test(e.message)?e.message:t('请检查文件格式、编码或密码保护。','Check the file format, encoding or password protection.'))}
+    finally{busy.value=''}
+  }
+  function rules(){
+    draft.value={tol:(tolerance.value/100).toFixed(2),fold:fold.value,extra:files.value.map(f=>f?.map.keys[1]??-1)};
+    ruleDlg.value.showModal();
+  }
+  const valid=computed(()=>{
+    let d=draft.value;const n=cents(d.tol);
+    if(n==null||n<0||!d.extra)return false;
+    if(d.extra.every(k=>k===-1))return true;
+    return d.extra.every((k,i)=>k>=0 && files.value[i] && k!==files.value[i].map.keys[0] && k!==files.value[i].map.amount);
+  });
+  function apply(){
+    if(!valid.value)return;
+    tolerance.value=cents(draft.value.tol);fold.value=draft.value.fold;
+    files.value.forEach((f,i)=>{if(f) f.map.keys=[f.map.keys[0],draft.value.extra[i]].filter(k=>k>=0)});
+    resetView();ruleDlg.value.close();
+  }
+  function changed(){files.value.forEach(f=>f?.map.keys.splice(1));resetView()}
+  async function download(){
+    if(!result.value||busy.value)return;
+    busy.value=t('正在生成 Excel 报告…','Building workbook…');error.value='';
+    try{
+      await paint();
+      const options=[[t('数据来源','Dataset'),sample.value?t('模拟数据','Sample'):t('本地文件','Local files')]];
+      files.value.forEach((f,i)=>{
+        const s=sheet(i);
+        options.push([types.value[i],f.name+' / '+s.name],[types.value[i]+t('行数',' rows'),s.rows.length],
+        [t('匹配字段','Key fields'),f.map.keys.map(k=>s.headers[k]).join(' / ')],[t('金额字段','Amount field'),s.headers[f.map.amount]]);
+      });
+      options.push([t('金额容差','Tolerance'),tolerance.value/100],[t('忽略大小写','Ignore case'),String(fold.value)],
+        [t('差额','Difference'),t('收款减订单，仅计算一对一的有效金额','Payment minus order for valid one-to-one pairs only')]);
+      const book=report(ExcelJS,result.value,names.value,labels.value,notes,options,t);
+      const blob=new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='SheetMatch-'+(sample.value?'Sample-':'')+new Date().toISOString().slice(0,10)+'.xlsx';
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }catch{error.value=t('导出失败，请拆分文件后重试。','Export failed. Split the files and retry.')}
+    finally{busy.value=''}
+  }
+  const pickFile=i=>document.getElementById('file'+i).click();
+  return {pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,select,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
+}}).mount('#app');

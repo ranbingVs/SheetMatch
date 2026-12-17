@@ -1,0 +1,15 @@
+{
+  "name": "sheetmatch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "papaparse": "5.5.3",
+    "vue": "3.5.22"
+  }
+}
