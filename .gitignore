@@ -4,6 +4,7 @@ node_modules/
 *.xlsx
 *.csv
 !samples/*.csv
+!samples/batch/*.csv
 .env*
 .vscode/
 *.zip

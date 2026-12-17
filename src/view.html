@@ -1,41 +1,60 @@
 <div :lang="lang==='zh'?'zh-CN':'en'">
 <header><nav>
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#103f52" d="M2 8a5 5 0 0 1 5-5h21v10H12v10L2 33z"/><path fill="#0caa89" d="M34 28a5 5 0 0 1-5 5H8V23h16V13L34 3z"/><path fill="#0caa89" d="M15 16h6v4h-6z"/></svg>SheetMatch</div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#103f52" d="M2 8a5 5 0 0 1 5-5h21v10H12v10L2 33z"/><path fill="#0caa89" d="M34 28a5 5 0 0 1-5 5H8V23h16V13L34 3z"/><path fill="#0caa89" d="M15 16h6v4h-6z"/></svg>SheetMatch <small class="ver">0.2</small></div>
   <span class="secure"><Icon name="shield"/>{{t('数据仅在本机处理','Files stay on your device')}}</span>
   <button class="quiet guide" @click="helpDlg.showModal()"><Icon name="info"/>{{t('使用说明','Guide')}}</button>
   <button class="quiet" @click="lang=lang==='zh'?'en':'zh'"><Icon name="globe"/>{{t('English','中文')}}</button>
 </nav></header>
 <main>
 <div class="top">
-  <div class="heading"><h1>{{t('订单与收款对账','Order reconciliation')}}</h1><span v-if="sample" class="sample">{{t('示例数据','Sample data')}}</span></div>
+  <div class="heading"><h1>{{t('批量对账','Batch reconciliation')}}</h1><span v-if="sample" class="sample">{{t('示例数据','Sample data')}}</span></div>
   <div class="tools">
     <button v-if="files.some(Boolean)" class="quiet" @click="clear"><Icon name="x"/>{{sample?t('清空示例','Clear sample'):t('清空文件','Clear files')}}</button>
     <button v-else class="quiet" @click="example">{{t('加载示例','Load sample')}}</button>
+    <button @click="openTemplates"><Icon name="link"/>{{t('规则模板','Templates')}}<i v-if="active" class="on"></i></button>
     <button @click="rules"><Icon name="rules"/>{{t('匹配规则','Rules')}}<i v-if="fold||tolerance||files[0]?.map.keys.length>1" class="on"></i></button>
-    <button class="primary" @click="download" :disabled="!result||!!busy" :title="t('导出全部对账组及来源明细','Export all groups and source records')"><Icon name="export"/>{{t('导出报告','Export report')}}</button>
+    <button class="primary" @click="download" :disabled="!exportOK" :title="t('导出全部对账组及来源明细','Export all groups and source records')"><Icon name="export"/>{{period?t('生成月报','Export month'):t('导出报告','Export report')}}</button>
   </div>
 </div>
 <div class="sources">
   <section v-for="(f,i) in files" :key="i" :class="['source',{hover:hover===i}]" @dragover.prevent="hover=i" @dragleave.self="hover=-1" @drop.prevent="load(i,$event.dataTransfer.files)">
-    <input type="file" :id="'file'+i" accept=".xlsx,.csv,.tsv" hidden @change="load(i,$event.target.files);$event.target.value=''">
+    <input type="file" multiple :id="'file'+i" accept=".xlsx,.csv,.tsv" hidden @change="load(i,$event.target.files);$event.target.value=''">
     <template v-if="f">
       <div class="file">
         <div class="doc"><svg width="40" height="46" viewBox="0 0 40 46" fill="none"><path d="M1 6Q1 1 6 1H25L39 15V40Q39 45 34 45H6Q1 45 1 40Z" fill="currentColor" opacity=".12"/><path d="M25 1v10q0 4 4 4h10" fill="currentColor" opacity=".55"/><path d="M10 20h20v16H10ZM10 25h20M10 30h20M17 20v16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
-        <div class="filetext"><div class="caption">{{types[i]}} · {{sheet(i).rows.length.toLocaleString()}}{{t(' 行',' rows')}}</div><strong :title="f.name">{{f.name}}</strong></div>
-        <select v-if="f.sheets.length>1" class="worksheet" :aria-label="types[i]+t('工作表',' worksheet')" :value="f.idx" @change="select(i,Number($event.target.value))"><option v-for="(s,j) in f.sheets" :value="j">{{s.name}}</option></select>
-        <button class="switch" @click="pickFile(i)" type="button" :aria-label="t('更换','Replace ')+types[i]"><Icon :name="sample?'upload':'change'"/>{{sample?t('导入文件','Import'):t('更换','Replace')}}</button>
+        <div class="filetext"><div class="caption">{{types[i]}} · {{sheet(i).rows.length.toLocaleString()}}{{t(' 行',' rows')}}</div><button class="filelink" @click="openBatch(i)" :title="f.parts.map(p=>p.name).join(', ')">{{f.parts.length>1?(f.parts.length+t(' 个文件',' files')):f.parts[0].name}}<Icon name="arrow"/></button></div>
+        <button class="switch" @click="pickFile(i)" type="button" :aria-label="(sample?t('导入','Import '):t('追加','Append '))+types[i]"><Icon name="upload"/>{{sample?t('导入文件','Import'):t('追加文件','Add files')}}</button>
       </div>
-      <div class="pair">
+      <div class="pair triple">
         <label>{{t('匹配字段','Match by')}}<select v-model="f.map.keys[0]" @change="changed"><option v-for="(h,j) in sheet(i).headers" :value="j">{{h}}</option></select></label>
         <label>{{t('金额字段','Amount')}}<select v-model="f.map.amount" @change="changed"><option v-for="(h,j) in sheet(i).headers" :value="j">{{h}}</option></select></label>
+        <label>{{t('日期字段','Date')}}<select v-model="f.map.date" @change="active='';period='';resetView()"><option :value="-1">{{t('不按日期','No date')}}</option><option v-for="(h,j) in f.headers" :value="j">{{h}}</option></select></label>
       </div>
     </template>
-    <button v-else class="empty" @click="pickFile(i)"><Icon name="upload"/><strong>{{t('导入','Import ') + types[i]}}</strong><span>{{t('点击选择，或拖入文件','Choose or drop a file')}} · XLSX / CSV / TSV</span></button>
+    <button v-else class="empty" @click="pickFile(i)"><Icon name="upload"/><strong>{{t('导入','Import ') + types[i]}}</strong><span>{{t('多选或拖入同一侧的文件','Select or drop multiple files')}} · XLSX / CSV / TSV</span></button>
   </section>
   <div class="chain"><Icon name="link"/></div>
 </div>
 <div v-if="error" class="warning" role="alert">{{error}}</div>
-<div v-if="mappingError" class="warning">{{t('匹配字段与金额字段不能相同。请检查两张表的字段选择。','Choose separate key and amount columns for both files.')}}</div>
+<div v-if="mappingError" class="warning">{{t('匹配、金额、日期字段不能相同，请重新选择。','Select different key, amount and date columns.')}}</div>
+<div v-if="notice" class="notice">{{notice}}</div>
+<div v-if="summary" class="ledger">
+  <div class="metrics">
+    <label class="period">{{t('报表期间','Report period')}}<select v-model="period" @change="resetView"><option value="">{{t('全部日期','All dates')}}</option><option v-for="m in monthOptions" :value="m">{{m}}</option></select></label>
+    <div v-for="(amount,i) in summary.totals"><span>{{types[i]}} · {{summary.tables[i].rows.length}}{{t(' 行',' rows')}}</span><strong>{{money(amount)}}</strong></div>
+    <div class="rate"><span>{{t('匹配率','Match rate')}}</span><strong>{{result.rows.length?(100*result.counts.match/result.rows.length).toFixed(1)+'%':'—'}}</strong></div>
+  </div>
+  <div class="basis">{{t('原始合计含重复行，跳过无效金额。','Gross amounts include duplicates and skip invalid amounts.')}}
+  <span v-if="period">{{t('按两侧各自日期筛选，其他月份 ','Each side uses its own date. Other months: ')}}{{summary.other}}{{t(' 行。',' rows.')}}</span>
+  <span v-if="!monthOptions.length">{{t('两侧均选择有效日期列后可生成月报，日期格式如 2026-11-30。','Choose valid date fields on both sides for monthly reports. Use YYYY-MM-DD.')}}</span>
+  <span v-if="active">{{t('模板','Template')}} · {{active}}</span>
+  </div>
+</div>
+<div class="warning" v-if="summary&&(summary.excluded.length||summary.badAmount||(!exportOK&&!busy))">
+  <span v-if="summary.excluded.length">{{summary.excluded.length}}{{t(' 行日期异常，未计入月报统计，详见导出文件的「日期异常」。',' invalid dates excluded. See Date exceptions in the report.')}}</span>
+  <span v-if="summary.badAmount">{{summary.badAmount}}{{t(' 行金额无效，未计入合计。',' invalid amounts excluded from sums.')}}</span>
+  <span v-if="!exportOK&&!busy">{{t('金额合计超出安全范围，请分批处理。','Totals exceed safe precision. Split this batch.')}}</span>
+</div>
 <div v-if="result" class="result">
   <div class="summary">
     <div class="heading"><h2>{{t('对账结果','Results')}}</h2><span class="sub">{{t('共 ','')}}{{result.rows.length.toLocaleString()}}{{t(' 组',' groups')}}</span><button class="review" :aria-pressed="filter==='review'" @click="filter=filter==='review'?'all':'review'">{{result.rows.length-result.counts.match}}{{t(' 组待核对',' to review')}}<Icon :name="filter==='review'?'x':'right'"/></button></div>
@@ -62,6 +81,29 @@
 <p v-else-if="!mappingError" class="none">{{t('导入两张表后自动对账。请使用同一币种，第一行填列名。','Import both files to reconcile. Use the same currency and put headers in the first row.')}}</p>
 <div class="bottom"><span>{{t('差额 = 收款 − 订单','Difference = payment − order')}} · {{t('容差 ','Tolerance ')}}{{money(tolerance)}}<template v-if="fold"> · {{t('忽略大小写','Ignore case')}}</template><template v-if="files[0]?.map.keys.length>1"> · {{t('双字段匹配','Two keys')}}</template></span><span>{{t('点击记录查看来源明细。报告包含全部结果。','Select a row for source details. Exports include all results.')}}</span></div>
 </main>
+<dialog ref="fileDlg" @close="staged=[]" @cancel="busy&&$event.preventDefault()"><div class="modal">
+  <div class="between"><h2>{{types[sideIndex]}} · {{t('文件清单','File list')}}</h2><button class="quiet" aria-label="Close" @click="fileDlg.close()" :disabled="!!busy"><Icon name="x"/></button></div>
+  <p>{{t('每文件选一张工作表，按同名列合并。列顺序可不同。请先确认文件没有重复记录。','Select one sheet per file. Common headers are aligned regardless of order. Check for overlapping exports.')}}</p>
+  <div v-for="(p,j) in staged" class="part" :key="p.name">
+    <div><strong>{{p.name}}</strong><small>{{p.sheets[p.idx].rows.length}}{{t(' 行',' rows')}}</small></div>
+    <select class="worksheet" :aria-label="p.name" v-model="p.idx" :disabled="!!busy"><option v-for="(s,k) in p.sheets" :value="k">{{s.name}}</option></select>
+    <button class="quiet" :aria-label="t('移除','Remove ')+p.name" @click="staged.splice(j,1)" :disabled="!!busy"><Icon name="x"/></button>
+  </div>
+  <p v-if="fileError" class="warning">{{fileError}}</p><p v-if="busy">{{busy}}</p>
+  <div class="between pad"><button v-if="!sample||staged.some(p=>p.real)" @click="pickFile(sideIndex)" :disabled="!!busy">{{t('追加文件','Add files')}}</button>
+  <button class="primary" :disabled="!!busy" @click="commitBatch">{{staged.length?t('确认合并','Merge files'):t('清空此侧','Clear side')}} · {{staged.length}}</button></div>
+</div></dialog>
+<dialog ref="templateDlg"><div class="modal">
+  <div class="between"><h2>{{t('规则模板','Templates')}}</h2><button class="quiet" aria-label="Close" @click="templateDlg.close()"><Icon name="x"/></button></div>
+  <p>{{t('先导入两侧文件，再按列名套用模板。只在本机浏览器保存字段名称、容差和大小写设置，不保存账单或月份。','Import both sides first. Only column names, tolerance and case settings are saved in this browser. Records and months are never stored.')}}</p>
+  <label>{{t('模板名称','Template name')}}<input v-model="presetName" maxlength="50" :placeholder="t('例如：海外店铺月结','Example: Store payout')"></label>
+  <button class="primary full" @click="savePreset" :disabled="!presetName.trim()||!result">{{existing?t('覆盖同名模板','Overwrite template'):t('保存当前规则','Save current rules')}}</button>
+  <p v-if="templateError" class="warning">{{templateError}}</p>
+  <h3>{{t('本机模板','Saved templates')}} · {{templates.length}}</h3>
+  <div v-for="p in templates" class="preset" :key="p.name"><div><b>{{p.name}}</b><small>{{p.maps[0].keys.join(' + ')}} ↔ {{p.maps[1].keys.join(' + ')}} · ±{{money(p.tol)}}</small></div>
+    <button @click="applyPreset(p)" :disabled="!files.every(Boolean)">{{t('套用','Apply')}}</button>
+    <button class="quiet" @click="removePreset(p.name)">{{t('删除','Delete')}}</button></div>
+</div></dialog>
 <dialog ref="ruleDlg"><div class="modal">
   <div class="between"><h2>{{t('匹配规则','Match rules')}}</h2><button class="quiet" aria-label="Close" @click="ruleDlg.close()"><Icon name="x"/></button></div>
   <label>{{t('金额容差（含边界）','Absolute tolerance, inclusive')}}<input v-model="draft.tol" inputmode="decimal"></label>
@@ -69,7 +111,7 @@
   <label class="check"><input type="checkbox" v-model="draft.fold">{{t('匹配时忽略英文字母大小写','Ignore case in keys')}}</label>
   <template v-if="draft.extra&&files.every(Boolean)">
     <h3>{{t('第二匹配字段（可选）','Second key (optional)')}}</h3>
-    <div class="pair"><label v-for="(f,i) in files">{{types[i]}}<select v-model="draft.extra[i]"><option :value="-1">{{t('不使用','None')}}</option><option v-for="(h,j) in sheet(i).headers" :value="j" :disabled="f.map.keys[0]===j||f.map.amount===j">{{h}}</option></select></label></div>
+    <div class="pair"><label v-for="(f,i) in files">{{types[i]}}<select v-model="draft.extra[i]"><option :value="-1">{{t('不使用','None')}}</option><option v-for="(h,j) in sheet(i).headers" :value="j" :disabled="f.map.keys[0]===j||f.map.amount===j||f.map.date===j">{{h}}</option></select></label></div>
     <p>{{t('例如按订单号和门店一起核对。更换文件或主字段时将重置第二字段。','For example, match by order and store. Replacing files or main fields clears this extra key.')}}</p>
   </template>
   <p v-if="!valid" role="alert">{{t('请输入有效的非负容差，第二字段需两侧同时选择。','Use a valid nonnegative tolerance and choose both additional keys or neither.')}}</p>
@@ -79,17 +121,18 @@
   <div class="between"><h2>{{item.key}}</h2><button class="quiet" aria-label="Close" @click="detailDlg.close()"><Icon name="x"/></button></div>
   <span class="badge" :class="item.status"><i class="dot"></i>{{labels[item.status]}}</span>
   <p>{{notes(item)}}</p>
-  <div v-for="(side,i) in item.sides" :key="i"><h3>{{types[i]}} · {{files[i]?.name}}</h3>
+  <div v-for="(side,i) in item.sides" :key="i"><h3>{{types[i]}}</h3>
     <div v-if="!side.length">—</div>
-    <div class="record" v-for="r in side"><span>#{{r.line}}</span><span>{{r.key||'∅'}}</span><strong>{{r.raw==null||r.raw===''?'—':r.raw}}</strong></div>
+    <div class="record" v-for="r in side"><span class="srcrow">{{r.file}} · {{r.tab}} #{{r.line}}<small>{{r.day}}</small></span><span>{{r.key||'∅'}}</span><strong>{{r.raw==null||r.raw===''?'—':r.raw}}</strong></div>
   </div>
   <p>{{t('序号含表头，金额显示原值。CSV 按记录计数。','Numbers include headers. Amounts show original values. CSV numbers count records.')}}</p>
 </div></dialog>
 <dialog ref="helpDlg"><div class="modal">
   <div class="between"><h2>{{t('使用说明','Quick guide')}}</h2><button class="quiet" aria-label="Close" @click="helpDlg.close()"><Icon name="x"/></button></div>
-  <h3>{{t('1. 导入两张表','1. Choose two files')}}</h3><p>{{t('分别导入订单表和收款表，首个真实文件会清除两份示例。支持 XLSX、CSV 和 TSV。首个非空行为列名。每文件不超过 25 MB，每表最多 10 万行、300 列。大文件建议分批处理。','Import orders and payments. The first real file clears both samples. Use XLSX, CSV or TSV with headers in the first non-empty row. Limit 25 MB per file, 100,000 rows and 300 columns per sheet. Split large files into batches.')}}</p>
+  <h3>{{t('1. 导入两张表','1. Choose two files')}}</h3><p>{{t('同一侧可多选文件，点击文件名管理清单。首个真实文件会清除全部示例。支持 XLSX、CSV 和 TSV。首个非空行为列名。每文件不超过 25 MB，每表最多 10 万行、300 列。大文件建议分批处理。','Select multiple files per side. Click the file name to manage the list. The first real file clears both samples. Use XLSX, CSV or TSV with headers in the first non-empty row. Limit 25 MB per file, 100,000 rows and 300 columns per sheet. Split large files into batches.')}}</p>
   <h3>{{t('2. 核对字段和金额','2. Check the fields')}}</h3><p>{{t('请核对自动选中的字段。订单号按文本匹配，保留前导零，去除首尾空格。超长编号请先在源表保存为文本。公式只读取缓存结果。请使用同一币种，示例格式 1,234.56，支持负数，不做汇率换算。','Verify the suggested columns. Keys are trimmed text, including leading zeros. Store long IDs as text. Formulas use cached results only. Use a single currency and a decimal point, e.g. 1,234.56. Negative amounts are supported. No currency conversion.')}}</p>
-  <h3>{{t('3. 处理异常并导出','3. Review and export')}}</h3><p>{{t('重复键不合计，缺失键不配对。点击任意记录查看原始行号。导出包含概览、全部结果和来源明细。文件只在浏览器内处理，刷新后清空。','Duplicate keys are not summed and blank keys never match. Click a record for source rows. Export includes the summary, all results and source details. Files stay in the browser and are discarded on refresh.')}}</p>
+  <h3>{{t('3. 保存规则，按月复用','3. Save rules and reuse them')}}</h3><p>{{t('在规则模板中命名保存。下月先导入两侧文件，再套用模板、选择报表期间并生成月报。以各自的业务日期按自然月统计，跨月交易可能只出现在一侧。','Save a named template. Next time, import both sides, apply it, then select a month. Orders and payments are filtered by their own dates. Cross-month pairs may appear on only one side.')}}</p>
+  <h3>{{t('4. 处理异常并导出','4. Review and export')}}</h3><p>{{t('重复键不合计，缺失键不配对。点击任意记录查看原始行号。导出包含概览、全部结果和来源明细。文件只在浏览器内处理，刷新后清空。','Duplicate keys are not summed and blank keys never match. Click a record for source rows. Export includes the summary, all results and source details. Files stay in the browser and are discarded on refresh.')}}</p>
   <button class="full" @click="helpDlg.close()">{{t('知道了','Got it')}}</button>
 </div></dialog>
 <div v-if="busy" class="busy" role="status"><span>{{busy}}</span></div>

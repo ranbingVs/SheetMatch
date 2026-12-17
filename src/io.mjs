@@ -73,7 +73,7 @@ export function report(ExcelJS, data, names, labels, notes, options,t){
   summary.addRow([t('对账组数','Groups'),data.rows.length]);
   for(const s of statuses)summary.addRow([labels[s],data.counts[s]]);
   const grid=mk(t('对账结果','Results'),[t('组号','Group'),t('匹配键','Key'),names[0],names[1],t('差额（收款减订单）','Paid minus order'),t('状态','Status'),t('说明','Explanation'),t('订单行数','Order rows'),t('收款行数','Payment rows')],[11,32,19,19,24,23,54,16,16]);
-  const raw=mk(t('来源明细','Source rows'),[t('组号','Group'),t('来源','Source'),t('原记录序号','Record no.'),t('匹配键','Key'),t('原金额','Raw amount'),t('解析金额','Amount'),t('状态','Status')],[11,22,17,36,24,20,23]);
+  const raw=mk(t('来源明细','Source rows'),[t('组号','Group'),t('来源','Source'),t('原记录序号','Record no.'),t('匹配键','Key'),t('原金额','Raw amount'),t('解析金额','Amount'),t('状态','Status'),t('文件名','File'),t('工作表','Sheet'),t('日期','Date')],[11,22,17,36,24,20,23,38,23,24]);
   const num=v=>v==null?null:v/100;
   const fmt='#,##0.00;[Red](#,##0.00);0.00';
   data.rows.forEach((item,i)=>{
@@ -83,11 +83,11 @@ export function report(ExcelJS, data, names, labels, notes, options,t){
     r.getCell(6).font={bold:true,color:{argb:'FF'+colors[status]}};
     r.getCell(6).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+({match:'E2F7EF',diff:'FFF1D8',left:'FFE6EB',right:'E7EEFF',dup:'F2E9FF',invalid:'F2EDE7'})[status]}};
     sides.forEach((side,k)=>side.forEach(x=>{
-      const rr=raw.addRow([i+1,names[k],x.line,x.key,String(x.raw??''),num(x.value),labels[status]]);
+      const rr=raw.addRow([i+1,names[k],x.line,x.key,String(x.raw??''),num(x.value),labels[status],x.file??'',x.tab??'',x.day||String(x.dateRaw??'')]);
       rr.getCell(6).numFmt=fmt;
     }));
   });
   grid.autoFilter='A1:I1';
-  raw.autoFilter='A1:G1';
+  raw.autoFilter='A1:J1';
   return book;
 }

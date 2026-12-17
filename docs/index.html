@@ -26,6 +26,10 @@ td,td:first-child,td:nth-child(5){height:auto;box-shadow:none;position:static;wi
 td:first-child{grid-column:1/3}td:nth-child(5){grid-row:1;grid-column:3;text-align:right}.id{height:26px;max-width:100%}.badge{font-size:12px;padding:4px 7px;white-space:nowrap}.badge .dot{display:none}
 td[data-caption]:before{content:attr(data-caption);display:block;font-size:12px;color:#597387;font-weight:400}td:nth-child(3){text-align:center}td:nth-child(4){text-align:right}
 }
+.ver{font-size:11px;color:#007964;padding:1px 6px;background:#ddf5ec;letter-spacing:0;border-radius:5px}.filelink{font-size:16px;max-width:100%;height:auto;padding:0;border:0;color:#18364c;white-space:normal;text-align:left;overflow-wrap:anywhere}.filelink svg{width:14px}.triple{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.triple label{overflow:hidden}.part,.preset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.part>div,.preset>div{margin-right:auto;min-width:0}.part small,.preset small,.srcrow small{display:block;color:var(--muted);font-size:12px}.part select{width:36%;flex-shrink:0}.part button,.preset button{padding:0 6px}.pad{margin-top:18px}.record .srcrow{width:50%;font-size:13px}.notice{padding:12px 0 0;color:var(--teal);font-size:13px}
+.ledger{margin-top:20px;background:#14394a;color:white;border-radius:14px;padding:17px 24px 12px;background-image:linear-gradient(112deg,#16344a,#0c4850)}.metrics{display:grid;align-items:center;grid-template-columns:1fr 1.2fr 1.2fr .8fr;gap:15px}.metrics div{border-left:1px solid #ffffff2e;padding-left:26px;overflow-wrap:anywhere}.metrics span,.period{font-size:13px;color:#cce4eb}.metrics strong{display:block;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}.metrics .rate strong{color:#7af5cc}.period{min-width:0;max-width:90%}.period select{background:#ffffff10;color:white;border-color:#ffffff55;font-weight:600;font-size:16px;color-scheme:dark;height:36px}.period option{background:#14394a}.basis{font-size:12px;color:#cce4eb;padding-top:10px;margin-top:13px;border-top:1px solid #ffffff24}.basis span{margin-left:6px}.modal .warning{color:#923e1b}.brand small{margin-left:1px}.source{padding:17px 23px}.top{margin:23px 0 18px}.result{margin-top:20px}
+@media(max-width:950px){.tools{flex-wrap:wrap}.metrics strong{font-size:19px}.triple{gap:6px}.triple select{padding:0 3px}.source{padding:14px}}
+@media(max-width:740px){.top{gap:10px}.tools{justify-content:start}.tools button{flex-grow:1}.ledger{padding:14px}.metrics{grid-template-columns:1fr 1fr;gap:10px}.metrics .rate{grid-area:1/2}.metrics div{padding-left:0;border:none}.metrics strong{font-size:18px}.metrics div:nth-child(2),.metrics div:nth-child(3){padding-top:6px;border-top:1px solid #ffffff24}.basis{font-size:11px}.triple label{font-size:12px}.triple select{font-size:12px}.ver{display:none}.source{padding:12px}.filelink{font-size:14px}.tools .quiet{padding:0 3px}.tools button svg{display:none}.tools{gap:4px}.tools button{font-size:12px;padding:0 5px}.tools .primary{min-width:72px}}
 </style><div id="app"></div><script>/**
 * vue v3.5.22
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
@@ -106,103 +110,162 @@ const _hoisted_12 = {
   key: 0,
   class: "on"
 }
-const _hoisted_13 = ["onClick", "disabled", "title"]
-const _hoisted_14 = { class: "sources" }
-const _hoisted_15 = ["onDragover", "onDragleave", "onDrop"]
-const _hoisted_16 = ["id", "onChange"]
-const _hoisted_17 = { class: "file" }
-const _hoisted_18 = { class: "filetext" }
-const _hoisted_19 = { class: "caption" }
-const _hoisted_20 = ["title"]
-const _hoisted_21 = ["aria-label", "value", "onChange"]
-const _hoisted_22 = ["value"]
+const _hoisted_13 = ["onClick"]
+const _hoisted_14 = {
+  key: 0,
+  class: "on"
+}
+const _hoisted_15 = ["onClick", "disabled", "title"]
+const _hoisted_16 = { class: "sources" }
+const _hoisted_17 = ["onDragover", "onDragleave", "onDrop"]
+const _hoisted_18 = ["id", "onChange"]
+const _hoisted_19 = { class: "file" }
+const _hoisted_20 = { class: "filetext" }
+const _hoisted_21 = { class: "caption" }
+const _hoisted_22 = ["onClick", "title"]
 const _hoisted_23 = ["onClick", "aria-label"]
-const _hoisted_24 = { class: "pair" }
+const _hoisted_24 = { class: "pair triple" }
 const _hoisted_25 = ["onUpdate:modelValue", "onChange"]
 const _hoisted_26 = ["value"]
 const _hoisted_27 = ["onUpdate:modelValue", "onChange"]
 const _hoisted_28 = ["value"]
-const _hoisted_29 = ["onClick"]
-const _hoisted_30 = { class: "chain" }
-const _hoisted_31 = {
+const _hoisted_29 = ["onUpdate:modelValue", "onChange"]
+const _hoisted_30 = { value: -1 }
+const _hoisted_31 = ["value"]
+const _hoisted_32 = ["onClick"]
+const _hoisted_33 = { class: "chain" }
+const _hoisted_34 = {
   key: 0,
   class: "warning",
   role: "alert"
 }
-const _hoisted_32 = {
+const _hoisted_35 = {
   key: 1,
   class: "warning"
 }
-const _hoisted_33 = {
+const _hoisted_36 = {
   key: 2,
+  class: "notice"
+}
+const _hoisted_37 = {
+  key: 3,
+  class: "ledger"
+}
+const _hoisted_38 = { class: "metrics" }
+const _hoisted_39 = { class: "period" }
+const _hoisted_40 = ["onUpdate:modelValue", "onChange"]
+const _hoisted_41 = { value: "" }
+const _hoisted_42 = ["value"]
+const _hoisted_43 = { class: "rate" }
+const _hoisted_44 = { class: "basis" }
+const _hoisted_45 = { key: 0 }
+const _hoisted_46 = { key: 1 }
+const _hoisted_47 = { key: 2 }
+const _hoisted_48 = {
+  key: 4,
+  class: "warning"
+}
+const _hoisted_49 = { key: 0 }
+const _hoisted_50 = { key: 1 }
+const _hoisted_51 = { key: 2 }
+const _hoisted_52 = {
+  key: 5,
   class: "result"
 }
-const _hoisted_34 = { class: "summary" }
-const _hoisted_35 = { class: "heading" }
-const _hoisted_36 = { class: "sub" }
-const _hoisted_37 = ["aria-pressed", "onClick"]
-const _hoisted_38 = { class: "search" }
-const _hoisted_39 = ["onUpdate:modelValue", "placeholder", "aria-label"]
-const _hoisted_40 = {
+const _hoisted_53 = { class: "summary" }
+const _hoisted_54 = { class: "heading" }
+const _hoisted_55 = { class: "sub" }
+const _hoisted_56 = ["aria-pressed", "onClick"]
+const _hoisted_57 = { class: "search" }
+const _hoisted_58 = ["onUpdate:modelValue", "placeholder", "aria-label"]
+const _hoisted_59 = {
   class: "track",
   "aria-hidden": "true"
 }
-const _hoisted_41 = { class: "tabs" }
-const _hoisted_42 = ["aria-pressed", "onClick"]
-const _hoisted_43 = {
+const _hoisted_60 = { class: "tabs" }
+const _hoisted_61 = ["aria-pressed", "onClick"]
+const _hoisted_62 = {
   key: 0,
   class: "dot"
 }
-const _hoisted_44 = { class: "scroll" }
-const _hoisted_45 = ["title"]
-const _hoisted_46 = ["onClick"]
-const _hoisted_47 = ["title"]
-const _hoisted_48 = ["data-caption"]
-const _hoisted_49 = ["data-caption"]
-const _hoisted_50 = {
+const _hoisted_63 = { class: "scroll" }
+const _hoisted_64 = ["title"]
+const _hoisted_65 = ["onClick"]
+const _hoisted_66 = ["title"]
+const _hoisted_67 = ["data-caption"]
+const _hoisted_68 = ["data-caption"]
+const _hoisted_69 = {
   key: 0,
   class: "none"
 }
-const _hoisted_51 = ["aria-label", "onUpdate:modelValue"]
-const _hoisted_52 = ["value"]
-const _hoisted_53 = ["disabled", "onClick", "aria-label"]
-const _hoisted_54 = ["disabled", "onClick", "aria-label"]
-const _hoisted_55 = {
-  key: 3,
+const _hoisted_70 = ["aria-label", "onUpdate:modelValue"]
+const _hoisted_71 = ["value"]
+const _hoisted_72 = ["disabled", "onClick", "aria-label"]
+const _hoisted_73 = ["disabled", "onClick", "aria-label"]
+const _hoisted_74 = {
+  key: 6,
   class: "none"
 }
-const _hoisted_56 = { class: "bottom" }
-const _hoisted_57 = { ref: "ruleDlg" }
-const _hoisted_58 = { class: "modal" }
-const _hoisted_59 = { class: "between" }
-const _hoisted_60 = ["onClick"]
-const _hoisted_61 = ["onUpdate:modelValue"]
-const _hoisted_62 = { class: "check" }
-const _hoisted_63 = ["onUpdate:modelValue"]
-const _hoisted_64 = { class: "pair" }
-const _hoisted_65 = ["onUpdate:modelValue"]
-const _hoisted_66 = { value: -1 }
-const _hoisted_67 = ["value", "disabled"]
-const _hoisted_68 = {
+const _hoisted_75 = { class: "bottom" }
+const _hoisted_76 = ["onClose", "onCancel"]
+const _hoisted_77 = { class: "modal" }
+const _hoisted_78 = { class: "between" }
+const _hoisted_79 = ["onClick", "disabled"]
+const _hoisted_80 = ["aria-label", "onUpdate:modelValue", "disabled"]
+const _hoisted_81 = ["value"]
+const _hoisted_82 = ["aria-label", "onClick", "disabled"]
+const _hoisted_83 = {
+  key: 0,
+  class: "warning"
+}
+const _hoisted_84 = { key: 1 }
+const _hoisted_85 = { class: "between pad" }
+const _hoisted_86 = ["onClick", "disabled"]
+const _hoisted_87 = ["disabled", "onClick"]
+const _hoisted_88 = { ref: "templateDlg" }
+const _hoisted_89 = { class: "modal" }
+const _hoisted_90 = { class: "between" }
+const _hoisted_91 = ["onClick"]
+const _hoisted_92 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_93 = ["onClick", "disabled"]
+const _hoisted_94 = {
+  key: 0,
+  class: "warning"
+}
+const _hoisted_95 = ["onClick", "disabled"]
+const _hoisted_96 = ["onClick"]
+const _hoisted_97 = { ref: "ruleDlg" }
+const _hoisted_98 = { class: "modal" }
+const _hoisted_99 = { class: "between" }
+const _hoisted_100 = ["onClick"]
+const _hoisted_101 = ["onUpdate:modelValue"]
+const _hoisted_102 = { class: "check" }
+const _hoisted_103 = ["onUpdate:modelValue"]
+const _hoisted_104 = { class: "pair" }
+const _hoisted_105 = ["onUpdate:modelValue"]
+const _hoisted_106 = { value: -1 }
+const _hoisted_107 = ["value", "disabled"]
+const _hoisted_108 = {
   key: 1,
   role: "alert"
 }
-const _hoisted_69 = ["disabled", "onClick"]
-const _hoisted_70 = { ref: "detailDlg" }
-const _hoisted_71 = {
+const _hoisted_109 = ["disabled", "onClick"]
+const _hoisted_110 = { ref: "detailDlg" }
+const _hoisted_111 = {
   key: 0,
   class: "modal"
 }
-const _hoisted_72 = { class: "between" }
-const _hoisted_73 = ["onClick"]
-const _hoisted_74 = { key: 0 }
-const _hoisted_75 = { class: "record" }
-const _hoisted_76 = { ref: "helpDlg" }
-const _hoisted_77 = { class: "modal" }
-const _hoisted_78 = { class: "between" }
-const _hoisted_79 = ["onClick"]
-const _hoisted_80 = ["onClick"]
-const _hoisted_81 = {
+const _hoisted_112 = { class: "between" }
+const _hoisted_113 = ["onClick"]
+const _hoisted_114 = { key: 0 }
+const _hoisted_115 = { class: "record" }
+const _hoisted_116 = { class: "srcrow" }
+const _hoisted_117 = { ref: "helpDlg" }
+const _hoisted_118 = { class: "modal" }
+const _hoisted_119 = { class: "between" }
+const _hoisted_120 = ["onClick"]
+const _hoisted_121 = ["onClick"]
+const _hoisted_122 = {
   key: 0,
   class: "busy",
   role: "status"
@@ -216,7 +279,7 @@ return function render(_ctx, _cache) {
   }, [
     _createElementVNode("header", null, [
       _createElementVNode("nav", null, [
-        _cache[0] || (_cache[0] = _createStaticVNode("<div class=\"brand\"><svg width=\"34\" height=\"34\" viewBox=\"0 0 36 36\" aria-hidden=\"true\"><path fill=\"#103f52\" d=\"M2 8a5 5 0 0 1 5-5h21v10H12v10L2 33z\"></path><path fill=\"#0caa89\" d=\"M34 28a5 5 0 0 1-5 5H8V23h16V13L34 3z\"></path><path fill=\"#0caa89\" d=\"M15 16h6v4h-6z\"></path></svg>SheetMatch</div>", 1)),
+        _cache[0] || (_cache[0] = _createStaticVNode("<div class=\"brand\"><svg width=\"34\" height=\"34\" viewBox=\"0 0 36 36\" aria-hidden=\"true\"><path fill=\"#103f52\" d=\"M2 8a5 5 0 0 1 5-5h21v10H12v10L2 33z\"></path><path fill=\"#0caa89\" d=\"M34 28a5 5 0 0 1-5 5H8V23h16V13L34 3z\"></path><path fill=\"#0caa89\" d=\"M15 16h6v4h-6z\"></path></svg>SheetMatch <small class=\"ver\">0.2</small></div>", 1)),
         _createElementVNode("span", _hoisted_2, [
           _createVNode(_component_Icon, { name: "shield" }),
           _createTextVNode(_toDisplayString(_ctx.t('数据仅在本机处理','Files stay on your device')), 1 /* TEXT */)
@@ -240,7 +303,7 @@ return function render(_ctx, _cache) {
     _createElementVNode("main", null, [
       _createElementVNode("div", _hoisted_5, [
         _createElementVNode("div", _hoisted_6, [
-          _createElementVNode("h1", null, _toDisplayString(_ctx.t('订单与收款对账','Order reconciliation')), 1 /* TEXT */),
+          _createElementVNode("h1", null, _toDisplayString(_ctx.t('批量对账','Batch reconciliation')), 1 /* TEXT */),
           (_ctx.sample)
             ? (_openBlock(), _createElementBlock("span", _hoisted_7, _toDisplayString(_ctx.t('示例数据','Sample data')), 1 /* TEXT */))
             : _createCommentVNode("v-if", true)
@@ -260,25 +323,32 @@ return function render(_ctx, _cache) {
                 class: "quiet",
                 onClick: _ctx.example
               }, _toDisplayString(_ctx.t('加载示例','Load sample')), 9 /* TEXT, PROPS */, _hoisted_10)),
+          _createElementVNode("button", { onClick: _ctx.openTemplates }, [
+            _createVNode(_component_Icon, { name: "link" }),
+            _createTextVNode(_toDisplayString(_ctx.t('规则模板','Templates')), 1 /* TEXT */),
+            (_ctx.active)
+              ? (_openBlock(), _createElementBlock("i", _hoisted_12))
+              : _createCommentVNode("v-if", true)
+          ], 8 /* PROPS */, _hoisted_11),
           _createElementVNode("button", { onClick: _ctx.rules }, [
             _createVNode(_component_Icon, { name: "rules" }),
             _createTextVNode(_toDisplayString(_ctx.t('匹配规则','Rules')), 1 /* TEXT */),
             (_ctx.fold||_ctx.tolerance||_ctx.files[0]?.map.keys.length>1)
-              ? (_openBlock(), _createElementBlock("i", _hoisted_12))
+              ? (_openBlock(), _createElementBlock("i", _hoisted_14))
               : _createCommentVNode("v-if", true)
-          ], 8 /* PROPS */, _hoisted_11),
+          ], 8 /* PROPS */, _hoisted_13),
           _createElementVNode("button", {
             class: "primary",
             onClick: _ctx.download,
-            disabled: !_ctx.result||!!_ctx.busy,
+            disabled: !_ctx.exportOK,
             title: _ctx.t('导出全部对账组及来源明细','Export all groups and source records')
           }, [
             _createVNode(_component_Icon, { name: "export" }),
-            _createTextVNode(_toDisplayString(_ctx.t('导出报告','Export report')), 1 /* TEXT */)
-          ], 8 /* PROPS */, _hoisted_13)
+            _createTextVNode(_toDisplayString(_ctx.period?_ctx.t('生成月报','Export month'):_ctx.t('导出报告','Export report')), 1 /* TEXT */)
+          ], 8 /* PROPS */, _hoisted_15)
         ])
       ]),
-      _createElementVNode("div", _hoisted_14, [
+      _createElementVNode("div", _hoisted_16, [
         (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.files, (f, i) => {
           return (_openBlock(), _createElementBlock("section", {
             key: i,
@@ -289,44 +359,35 @@ return function render(_ctx, _cache) {
           }, [
             _createElementVNode("input", {
               type: "file",
+              multiple: "",
               id: 'file'+i,
               accept: ".xlsx,.csv,.tsv",
               hidden: "",
               onChange: $event => {_ctx.load(i,$event.target.files);$event.target.value=''}
-            }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_16),
+            }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_18),
             f
               ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                  _createElementVNode("div", _hoisted_17, [
+                  _createElementVNode("div", _hoisted_19, [
                     _cache[1] || (_cache[1] = _createStaticVNode("<div class=\"doc\"><svg width=\"40\" height=\"46\" viewBox=\"0 0 40 46\" fill=\"none\"><path d=\"M1 6Q1 1 6 1H25L39 15V40Q39 45 34 45H6Q1 45 1 40Z\" fill=\"currentColor\" opacity=\".12\"></path><path d=\"M25 1v10q0 4 4 4h10\" fill=\"currentColor\" opacity=\".55\"></path><path d=\"M10 20h20v16H10ZM10 25h20M10 30h20M17 20v16\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"></path></svg></div>", 1)),
-                    _createElementVNode("div", _hoisted_18, [
-                      _createElementVNode("div", _hoisted_19, _toDisplayString(_ctx.types[i]) + " · " + _toDisplayString(_ctx.sheet(i).rows.length.toLocaleString()) + _toDisplayString(_ctx.t(' 行',' rows')), 1 /* TEXT */),
-                      _createElementVNode("strong", {
-                        title: f.name
-                      }, _toDisplayString(f.name), 9 /* TEXT, PROPS */, _hoisted_20)
+                    _createElementVNode("div", _hoisted_20, [
+                      _createElementVNode("div", _hoisted_21, _toDisplayString(_ctx.types[i]) + " · " + _toDisplayString(_ctx.sheet(i).rows.length.toLocaleString()) + _toDisplayString(_ctx.t(' 行',' rows')), 1 /* TEXT */),
+                      _createElementVNode("button", {
+                        class: "filelink",
+                        onClick: $event => (_ctx.openBatch(i)),
+                        title: f.parts.map(p=>p.name).join(', ')
+                      }, [
+                        _createTextVNode(_toDisplayString(f.parts.length>1?(f.parts.length+_ctx.t(' 个文件',' files')):f.parts[0].name), 1 /* TEXT */),
+                        _createVNode(_component_Icon, { name: "arrow" })
+                      ], 8 /* PROPS */, _hoisted_22)
                     ]),
-                    (f.sheets.length>1)
-                      ? (_openBlock(), _createElementBlock("select", {
-                          key: 0,
-                          class: "worksheet",
-                          "aria-label": _ctx.types[i]+_ctx.t('工作表',' worksheet'),
-                          value: f.idx,
-                          onChange: $event => (_ctx.select(i,Number($event.target.value)))
-                        }, [
-                          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(f.sheets, (s, j) => {
-                            return (_openBlock(), _createElementBlock("option", { value: j }, _toDisplayString(s.name), 9 /* TEXT, PROPS */, _hoisted_22))
-                          }), 256 /* UNKEYED_FRAGMENT */))
-                        ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_21))
-                      : _createCommentVNode("v-if", true),
                     _createElementVNode("button", {
                       class: "switch",
                       onClick: $event => (_ctx.pickFile(i)),
                       type: "button",
-                      "aria-label": _ctx.t('更换','Replace ')+_ctx.types[i]
+                      "aria-label": (_ctx.sample?_ctx.t('导入','Import '):_ctx.t('追加','Append '))+_ctx.types[i]
                     }, [
-                      _createVNode(_component_Icon, {
-                        name: _ctx.sample?'upload':'change'
-                      }, null, 8 /* PROPS */, ["name"]),
-                      _createTextVNode(_toDisplayString(_ctx.sample?_ctx.t('导入文件','Import'):_ctx.t('更换','Replace')), 1 /* TEXT */)
+                      _createVNode(_component_Icon, { name: "upload" }),
+                      _createTextVNode(_toDisplayString(_ctx.sample?_ctx.t('导入文件','Import'):_ctx.t('追加文件','Add files')), 1 /* TEXT */)
                     ], 8 /* PROPS */, _hoisted_23)
                   ]),
                   _createElementVNode("div", _hoisted_24, [
@@ -355,6 +416,20 @@ return function render(_ctx, _cache) {
                       ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_27), [
                         [_vModelSelect, f.map.amount]
                       ])
+                    ]),
+                    _createElementVNode("label", null, [
+                      _createTextVNode(_toDisplayString(_ctx.t('日期字段','Date')), 1 /* TEXT */),
+                      _withDirectives(_createElementVNode("select", {
+                        "onUpdate:modelValue": $event => ((f.map.date) = $event),
+                        onChange: $event => {_ctx.active='';_ctx.period='';_ctx.resetView()}
+                      }, [
+                        _createElementVNode("option", _hoisted_30, _toDisplayString(_ctx.t('不按日期','No date')), 1 /* TEXT */),
+                        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(f.headers, (h, j) => {
+                          return (_openBlock(), _createElementBlock("option", { value: j }, _toDisplayString(h), 9 /* TEXT, PROPS */, _hoisted_31))
+                        }), 256 /* UNKEYED_FRAGMENT */))
+                      ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_29), [
+                        [_vModelSelect, f.map.date]
+                      ])
                     ])
                   ])
                 ], 64 /* STABLE_FRAGMENT */))
@@ -365,26 +440,84 @@ return function render(_ctx, _cache) {
                 }, [
                   _createVNode(_component_Icon, { name: "upload" }),
                   _createElementVNode("strong", null, _toDisplayString(_ctx.t('导入','Import ') + _ctx.types[i]), 1 /* TEXT */),
-                  _createElementVNode("span", null, _toDisplayString(_ctx.t('点击选择，或拖入文件','Choose or drop a file')) + " · XLSX / CSV / TSV", 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_29))
-          ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_15))
+                  _createElementVNode("span", null, _toDisplayString(_ctx.t('多选或拖入同一侧的文件','Select or drop multiple files')) + " · XLSX / CSV / TSV", 1 /* TEXT */)
+                ], 8 /* PROPS */, _hoisted_32))
+          ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_17))
         }), 128 /* KEYED_FRAGMENT */)),
-        _createElementVNode("div", _hoisted_30, [
+        _createElementVNode("div", _hoisted_33, [
           _createVNode(_component_Icon, { name: "link" })
         ])
       ]),
       (_ctx.error)
-        ? (_openBlock(), _createElementBlock("div", _hoisted_31, _toDisplayString(_ctx.error), 1 /* TEXT */))
+        ? (_openBlock(), _createElementBlock("div", _hoisted_34, _toDisplayString(_ctx.error), 1 /* TEXT */))
         : _createCommentVNode("v-if", true),
       (_ctx.mappingError)
-        ? (_openBlock(), _createElementBlock("div", _hoisted_32, _toDisplayString(_ctx.t('匹配字段与金额字段不能相同。请检查两张表的字段选择。','Choose separate key and amount columns for both files.')), 1 /* TEXT */))
+        ? (_openBlock(), _createElementBlock("div", _hoisted_35, _toDisplayString(_ctx.t('匹配、金额、日期字段不能相同，请重新选择。','Select different key, amount and date columns.')), 1 /* TEXT */))
+        : _createCommentVNode("v-if", true),
+      (_ctx.notice)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_36, _toDisplayString(_ctx.notice), 1 /* TEXT */))
+        : _createCommentVNode("v-if", true),
+      (_ctx.summary)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_37, [
+            _createElementVNode("div", _hoisted_38, [
+              _createElementVNode("label", _hoisted_39, [
+                _createTextVNode(_toDisplayString(_ctx.t('报表期间','Report period')), 1 /* TEXT */),
+                _withDirectives(_createElementVNode("select", {
+                  "onUpdate:modelValue": $event => ((_ctx.period) = $event),
+                  onChange: _ctx.resetView
+                }, [
+                  _createElementVNode("option", _hoisted_41, _toDisplayString(_ctx.t('全部日期','All dates')), 1 /* TEXT */),
+                  (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.monthOptions, (m) => {
+                    return (_openBlock(), _createElementBlock("option", { value: m }, _toDisplayString(m), 9 /* TEXT, PROPS */, _hoisted_42))
+                  }), 256 /* UNKEYED_FRAGMENT */))
+                ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_40), [
+                  [_vModelSelect, _ctx.period]
+                ])
+              ]),
+              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.summary.totals, (amount, i) => {
+                return (_openBlock(), _createElementBlock("div", null, [
+                  _createElementVNode("span", null, _toDisplayString(_ctx.types[i]) + " · " + _toDisplayString(_ctx.summary.tables[i].rows.length) + _toDisplayString(_ctx.t(' 行',' rows')), 1 /* TEXT */),
+                  _createElementVNode("strong", null, _toDisplayString(_ctx.money(amount)), 1 /* TEXT */)
+                ]))
+              }), 256 /* UNKEYED_FRAGMENT */)),
+              _createElementVNode("div", _hoisted_43, [
+                _createElementVNode("span", null, _toDisplayString(_ctx.t('匹配率','Match rate')), 1 /* TEXT */),
+                _createElementVNode("strong", null, _toDisplayString(_ctx.result.rows.length?(100*_ctx.result.counts.match/_ctx.result.rows.length).toFixed(1)+'%':'—'), 1 /* TEXT */)
+              ])
+            ]),
+            _createElementVNode("div", _hoisted_44, [
+              _createTextVNode(_toDisplayString(_ctx.t('原始合计含重复行，跳过无效金额。','Gross amounts include duplicates and skip invalid amounts.')) + " ", 1 /* TEXT */),
+              (_ctx.period)
+                ? (_openBlock(), _createElementBlock("span", _hoisted_45, _toDisplayString(_ctx.t('按两侧各自日期筛选，其他月份 ','Each side uses its own date. Other months: ')) + _toDisplayString(_ctx.summary.other) + _toDisplayString(_ctx.t(' 行。',' rows.')), 1 /* TEXT */))
+                : _createCommentVNode("v-if", true),
+              (!_ctx.monthOptions.length)
+                ? (_openBlock(), _createElementBlock("span", _hoisted_46, _toDisplayString(_ctx.t('两侧均选择有效日期列后可生成月报，日期格式如 2026-11-30。','Choose valid date fields on both sides for monthly reports. Use YYYY-MM-DD.')), 1 /* TEXT */))
+                : _createCommentVNode("v-if", true),
+              (_ctx.active)
+                ? (_openBlock(), _createElementBlock("span", _hoisted_47, _toDisplayString(_ctx.t('模板','Template')) + " · " + _toDisplayString(_ctx.active), 1 /* TEXT */))
+                : _createCommentVNode("v-if", true)
+            ])
+          ]))
+        : _createCommentVNode("v-if", true),
+      (_ctx.summary&&(_ctx.summary.excluded.length||_ctx.summary.badAmount||(!_ctx.exportOK&&!_ctx.busy)))
+        ? (_openBlock(), _createElementBlock("div", _hoisted_48, [
+            (_ctx.summary.excluded.length)
+              ? (_openBlock(), _createElementBlock("span", _hoisted_49, _toDisplayString(_ctx.summary.excluded.length) + _toDisplayString(_ctx.t(' 行日期异常，未计入月报统计，详见导出文件的「日期异常」。',' invalid dates excluded. See Date exceptions in the report.')), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true),
+            (_ctx.summary.badAmount)
+              ? (_openBlock(), _createElementBlock("span", _hoisted_50, _toDisplayString(_ctx.summary.badAmount) + _toDisplayString(_ctx.t(' 行金额无效，未计入合计。',' invalid amounts excluded from sums.')), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true),
+            (!_ctx.exportOK&&!_ctx.busy)
+              ? (_openBlock(), _createElementBlock("span", _hoisted_51, _toDisplayString(_ctx.t('金额合计超出安全范围，请分批处理。','Totals exceed safe precision. Split this batch.')), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true)
+          ]))
         : _createCommentVNode("v-if", true),
       (_ctx.result)
-        ? (_openBlock(), _createElementBlock("div", _hoisted_33, [
-            _createElementVNode("div", _hoisted_34, [
-              _createElementVNode("div", _hoisted_35, [
+        ? (_openBlock(), _createElementBlock("div", _hoisted_52, [
+            _createElementVNode("div", _hoisted_53, [
+              _createElementVNode("div", _hoisted_54, [
                 _createElementVNode("h2", null, _toDisplayString(_ctx.t('对账结果','Results')), 1 /* TEXT */),
-                _createElementVNode("span", _hoisted_36, _toDisplayString(_ctx.t('共 ','')) + _toDisplayString(_ctx.result.rows.length.toLocaleString()) + _toDisplayString(_ctx.t(' 组',' groups')), 1 /* TEXT */),
+                _createElementVNode("span", _hoisted_55, _toDisplayString(_ctx.t('共 ','')) + _toDisplayString(_ctx.result.rows.length.toLocaleString()) + _toDisplayString(_ctx.t(' 组',' groups')), 1 /* TEXT */),
                 _createElementVNode("button", {
                   class: "review",
                   "aria-pressed": _ctx.filter==='review',
@@ -394,21 +527,21 @@ return function render(_ctx, _cache) {
                   _createVNode(_component_Icon, {
                     name: _ctx.filter==='review'?'x':'right'
                   }, null, 8 /* PROPS */, ["name"])
-                ], 8 /* PROPS */, _hoisted_37)
+                ], 8 /* PROPS */, _hoisted_56)
               ]),
-              _createElementVNode("label", _hoisted_38, [
+              _createElementVNode("label", _hoisted_57, [
                 _createVNode(_component_Icon, { name: "search" }),
                 _withDirectives(_createElementVNode("input", {
                   type: "search",
                   "onUpdate:modelValue": $event => ((_ctx.query) = $event),
                   placeholder: _ctx.t('搜索订单号或匹配值','Search by key'),
                   "aria-label": _ctx.t('搜索','Search')
-                }, null, 8 /* PROPS */, _hoisted_39), [
+                }, null, 8 /* PROPS */, _hoisted_58), [
                   [_vModelText, _ctx.query]
                 ])
               ])
             ]),
-            _createElementVNode("div", _hoisted_40, [
+            _createElementVNode("div", _hoisted_59, [
               (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.statuses, (s) => {
                 return (_openBlock(), _createElementBlock("span", {
                   key: s,
@@ -417,7 +550,7 @@ return function render(_ctx, _cache) {
                 }, null, 6 /* CLASS, STYLE */))
               }), 128 /* KEYED_FRAGMENT */))
             ]),
-            _createElementVNode("div", _hoisted_41, [
+            _createElementVNode("div", _hoisted_60, [
               (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.tabs, (s) => {
                 return (_openBlock(), _createElementBlock("button", {
                   key: s,
@@ -426,14 +559,14 @@ return function render(_ctx, _cache) {
                   onClick: $event => (_ctx.filter=s)
                 }, [
                   (s!=='all')
-                    ? (_openBlock(), _createElementBlock("i", _hoisted_43))
+                    ? (_openBlock(), _createElementBlock("i", _hoisted_62))
                     : _createCommentVNode("v-if", true),
                   _createTextVNode(_toDisplayString(_ctx.labels[s]), 1 /* TEXT */),
                   _createElementVNode("b", null, _toDisplayString(s==='all'?_ctx.result.rows.length:_ctx.result.counts[s]), 1 /* TEXT */)
-                ], 10 /* CLASS, PROPS */, _hoisted_42))
+                ], 10 /* CLASS, PROPS */, _hoisted_61))
               }), 128 /* KEYED_FRAGMENT */))
             ]),
-            _createElementVNode("div", _hoisted_44, [
+            _createElementVNode("div", _hoisted_63, [
               _createElementVNode("table", null, [
                 _createElementVNode("thead", null, [
                   _createElementVNode("tr", null, [
@@ -442,7 +575,7 @@ return function render(_ctx, _cache) {
                     _createElementVNode("th", null, _toDisplayString(_ctx.names[1]), 1 /* TEXT */),
                     _createElementVNode("th", {
                       title: _ctx.t('收款减去订单金额','Payment minus order')
-                    }, _toDisplayString(_ctx.t('差额','Difference')), 9 /* TEXT, PROPS */, _hoisted_45),
+                    }, _toDisplayString(_ctx.t('差额','Difference')), 9 /* TEXT, PROPS */, _hoisted_64),
                     _createElementVNode("th", null, _toDisplayString(_ctx.t('状态','Status')), 1 /* TEXT */),
                     _cache[2] || (_cache[2] = _createElementVNode("th", null, null, -1 /* CACHED */))
                   ])
@@ -457,19 +590,19 @@ return function render(_ctx, _cache) {
                         _createElementVNode("button", {
                           class: "id",
                           title: r.key
-                        }, _toDisplayString(r.key), 9 /* TEXT, PROPS */, _hoisted_47)
+                        }, _toDisplayString(r.key), 9 /* TEXT, PROPS */, _hoisted_66)
                       ]),
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(r.sides, (side, i) => {
                         return (_openBlock(), _createElementBlock("td", {
                           key: i,
                           "data-caption": _ctx.types[i],
                           class: _normalizeClass({muted:side.length!==1||side[0]?.value==null})
-                        }, _toDisplayString(side.length>1?side.length+_ctx.t(' 条记录',' records'):side.length&&side[0].value==null?_ctx.t('无效金额','Invalid'):_ctx.money(side[0]?.value)), 11 /* TEXT, CLASS, PROPS */, _hoisted_48))
+                        }, _toDisplayString(side.length>1?side.length+_ctx.t(' 条记录',' records'):side.length&&side[0].value==null?_ctx.t('无效金额','Invalid'):_ctx.money(side[0]?.value)), 11 /* TEXT, CLASS, PROPS */, _hoisted_67))
                       }), 128 /* KEYED_FRAGMENT */)),
                       _createElementVNode("td", {
                         "data-caption": _ctx.t('差额','Difference'),
                         class: _normalizeClass({variance:r.status==='diff',muted:r.delta==null})
-                      }, _toDisplayString(r.delta>0?'+':'') + _toDisplayString(_ctx.money(r.delta)), 11 /* TEXT, CLASS, PROPS */, _hoisted_49),
+                      }, _toDisplayString(r.delta>0?'+':'') + _toDisplayString(_ctx.money(r.delta)), 11 /* TEXT, CLASS, PROPS */, _hoisted_68),
                       _createElementVNode("td", null, [
                         _createElementVNode("span", {
                           class: _normalizeClass(["badge", r.status])
@@ -481,13 +614,13 @@ return function render(_ctx, _cache) {
                       _createElementVNode("td", null, [
                         _createVNode(_component_Icon, { name: "right" })
                       ])
-                    ], 8 /* PROPS */, _hoisted_46))
+                    ], 8 /* PROPS */, _hoisted_65))
                   }), 128 /* KEYED_FRAGMENT */))
                 ])
               ])
             ]),
             (!_ctx.shown.length)
-              ? (_openBlock(), _createElementBlock("p", _hoisted_50, _toDisplayString(_ctx.t('未找到符合条件的记录。','No records match these filters.')), 1 /* TEXT */))
+              ? (_openBlock(), _createElementBlock("p", _hoisted_69, _toDisplayString(_ctx.t('未找到符合条件的记录。','No records match these filters.')), 1 /* TEXT */))
               : _createCommentVNode("v-if", true),
             _createElementVNode("footer", null, [
               _createElementVNode("span", null, _toDisplayString(_ctx.t('显示 ','Showing ')) + _toDisplayString(_ctx.shown.length?(_ctx.page-1)*_ctx.per+1:0) + "–" + _toDisplayString(Math.min(_ctx.page*_ctx.per,_ctx.shown.length)) + " / " + _toDisplayString(_ctx.shown.length), 1 /* TEXT */),
@@ -496,9 +629,9 @@ return function render(_ctx, _cache) {
                 "onUpdate:modelValue": $event => ((_ctx.per) = $event)
               }, [
                 (_openBlock(), _createElementBlock(_Fragment, null, _renderList([10,25,50,100], (p) => {
-                  return _createElementVNode("option", { value: p }, _toDisplayString(p) + _toDisplayString(_ctx.t(' 条 / 页',' / page')), 9 /* TEXT, PROPS */, _hoisted_52)
+                  return _createElementVNode("option", { value: p }, _toDisplayString(p) + _toDisplayString(_ctx.t(' 条 / 页',' / page')), 9 /* TEXT, PROPS */, _hoisted_71)
                 }), 64 /* STABLE_FRAGMENT */))
-              ], 8 /* PROPS */, _hoisted_51), [
+              ], 8 /* PROPS */, _hoisted_70), [
                 [_vModelSelect, _ctx.per]
               ]),
               _createElementVNode("button", {
@@ -507,7 +640,7 @@ return function render(_ctx, _cache) {
                 "aria-label": _ctx.t('上一页','Previous')
               }, [
                 _createVNode(_component_Icon, { name: "left" })
-              ], 8 /* PROPS */, _hoisted_53),
+              ], 8 /* PROPS */, _hoisted_72),
               _createTextVNode(" " + _toDisplayString(_ctx.page) + " / " + _toDisplayString(_ctx.pages), 1 /* TEXT */),
               _createElementVNode("button", {
                 disabled: _ctx.page===_ctx.pages,
@@ -515,13 +648,13 @@ return function render(_ctx, _cache) {
                 "aria-label": _ctx.t('下一页','Next')
               }, [
                 _createVNode(_component_Icon, { name: "right" })
-              ], 8 /* PROPS */, _hoisted_54)
+              ], 8 /* PROPS */, _hoisted_73)
             ])
           ]))
         : (!_ctx.mappingError)
-          ? (_openBlock(), _createElementBlock("p", _hoisted_55, _toDisplayString(_ctx.t('导入两张表后自动对账。请使用同一币种，第一行填列名。','Import both files to reconcile. Use the same currency and put headers in the first row.')), 1 /* TEXT */))
+          ? (_openBlock(), _createElementBlock("p", _hoisted_74, _toDisplayString(_ctx.t('导入两张表后自动对账。请使用同一币种，第一行填列名。','Import both files to reconcile. Use the same currency and put headers in the first row.')), 1 /* TEXT */))
           : _createCommentVNode("v-if", true),
-      _createElementVNode("div", _hoisted_56, [
+      _createElementVNode("div", _hoisted_75, [
         _createElementVNode("span", null, [
           _createTextVNode(_toDisplayString(_ctx.t('差额 = 收款 − 订单','Difference = payment − order')) + " · " + _toDisplayString(_ctx.t('容差 ','Tolerance ')) + _toDisplayString(_ctx.money(_ctx.tolerance)), 1 /* TEXT */),
           (_ctx.fold)
@@ -538,9 +671,133 @@ return function render(_ctx, _cache) {
         _createElementVNode("span", null, _toDisplayString(_ctx.t('点击记录查看来源明细。报告包含全部结果。','Select a row for source details. Exports include all results.')), 1 /* TEXT */)
       ])
     ]),
-    _createElementVNode("dialog", _hoisted_57, [
-      _createElementVNode("div", _hoisted_58, [
-        _createElementVNode("div", _hoisted_59, [
+    _createElementVNode("dialog", {
+      ref: "fileDlg",
+      onClose: $event => (_ctx.staged=[]),
+      onCancel: $event => (_ctx.busy&&$event.preventDefault())
+    }, [
+      _createElementVNode("div", _hoisted_77, [
+        _createElementVNode("div", _hoisted_78, [
+          _createElementVNode("h2", null, _toDisplayString(_ctx.types[_ctx.sideIndex]) + " · " + _toDisplayString(_ctx.t('文件清单','File list')), 1 /* TEXT */),
+          _createElementVNode("button", {
+            class: "quiet",
+            "aria-label": "Close",
+            onClick: $event => (_ctx.fileDlg.close()),
+            disabled: !!_ctx.busy
+          }, [
+            _createVNode(_component_Icon, { name: "x" })
+          ], 8 /* PROPS */, _hoisted_79)
+        ]),
+        _createElementVNode("p", null, _toDisplayString(_ctx.t('每文件选一张工作表，按同名列合并。列顺序可不同。请先确认文件没有重复记录。','Select one sheet per file. Common headers are aligned regardless of order. Check for overlapping exports.')), 1 /* TEXT */),
+        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.staged, (p, j) => {
+          return (_openBlock(), _createElementBlock("div", {
+            class: "part",
+            key: p.name
+          }, [
+            _createElementVNode("div", null, [
+              _createElementVNode("strong", null, _toDisplayString(p.name), 1 /* TEXT */),
+              _createElementVNode("small", null, _toDisplayString(p.sheets[p.idx].rows.length) + _toDisplayString(_ctx.t(' 行',' rows')), 1 /* TEXT */)
+            ]),
+            _withDirectives(_createElementVNode("select", {
+              class: "worksheet",
+              "aria-label": p.name,
+              "onUpdate:modelValue": $event => ((p.idx) = $event),
+              disabled: !!_ctx.busy
+            }, [
+              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(p.sheets, (s, k) => {
+                return (_openBlock(), _createElementBlock("option", { value: k }, _toDisplayString(s.name), 9 /* TEXT, PROPS */, _hoisted_81))
+              }), 256 /* UNKEYED_FRAGMENT */))
+            ], 8 /* PROPS */, _hoisted_80), [
+              [_vModelSelect, p.idx]
+            ]),
+            _createElementVNode("button", {
+              class: "quiet",
+              "aria-label": _ctx.t('移除','Remove ')+p.name,
+              onClick: $event => (_ctx.staged.splice(j,1)),
+              disabled: !!_ctx.busy
+            }, [
+              _createVNode(_component_Icon, { name: "x" })
+            ], 8 /* PROPS */, _hoisted_82)
+          ]))
+        }), 128 /* KEYED_FRAGMENT */)),
+        (_ctx.fileError)
+          ? (_openBlock(), _createElementBlock("p", _hoisted_83, _toDisplayString(_ctx.fileError), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true),
+        (_ctx.busy)
+          ? (_openBlock(), _createElementBlock("p", _hoisted_84, _toDisplayString(_ctx.busy), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true),
+        _createElementVNode("div", _hoisted_85, [
+          (!_ctx.sample||_ctx.staged.some(p=>p.real))
+            ? (_openBlock(), _createElementBlock("button", {
+                key: 0,
+                onClick: $event => (_ctx.pickFile(_ctx.sideIndex)),
+                disabled: !!_ctx.busy
+              }, _toDisplayString(_ctx.t('追加文件','Add files')), 9 /* TEXT, PROPS */, _hoisted_86))
+            : _createCommentVNode("v-if", true),
+          _createElementVNode("button", {
+            class: "primary",
+            disabled: !!_ctx.busy,
+            onClick: _ctx.commitBatch
+          }, _toDisplayString(_ctx.staged.length?_ctx.t('确认合并','Merge files'):_ctx.t('清空此侧','Clear side')) + " · " + _toDisplayString(_ctx.staged.length), 9 /* TEXT, PROPS */, _hoisted_87)
+        ])
+      ])
+    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_76),
+    _createElementVNode("dialog", _hoisted_88, [
+      _createElementVNode("div", _hoisted_89, [
+        _createElementVNode("div", _hoisted_90, [
+          _createElementVNode("h2", null, _toDisplayString(_ctx.t('规则模板','Templates')), 1 /* TEXT */),
+          _createElementVNode("button", {
+            class: "quiet",
+            "aria-label": "Close",
+            onClick: $event => (_ctx.templateDlg.close())
+          }, [
+            _createVNode(_component_Icon, { name: "x" })
+          ], 8 /* PROPS */, _hoisted_91)
+        ]),
+        _createElementVNode("p", null, _toDisplayString(_ctx.t('先导入两侧文件，再按列名套用模板。只在本机浏览器保存字段名称、容差和大小写设置，不保存账单或月份。','Import both sides first. Only column names, tolerance and case settings are saved in this browser. Records and months are never stored.')), 1 /* TEXT */),
+        _createElementVNode("label", null, [
+          _createTextVNode(_toDisplayString(_ctx.t('模板名称','Template name')), 1 /* TEXT */),
+          _withDirectives(_createElementVNode("input", {
+            "onUpdate:modelValue": $event => ((_ctx.presetName) = $event),
+            maxlength: "50",
+            placeholder: _ctx.t('例如：海外店铺月结','Example: Store payout')
+          }, null, 8 /* PROPS */, _hoisted_92), [
+            [_vModelText, _ctx.presetName]
+          ])
+        ]),
+        _createElementVNode("button", {
+          class: "primary full",
+          onClick: _ctx.savePreset,
+          disabled: !_ctx.presetName.trim()||!_ctx.result
+        }, _toDisplayString(_ctx.existing?_ctx.t('覆盖同名模板','Overwrite template'):_ctx.t('保存当前规则','Save current rules')), 9 /* TEXT, PROPS */, _hoisted_93),
+        (_ctx.templateError)
+          ? (_openBlock(), _createElementBlock("p", _hoisted_94, _toDisplayString(_ctx.templateError), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true),
+        _createElementVNode("h3", null, _toDisplayString(_ctx.t('本机模板','Saved templates')) + " · " + _toDisplayString(_ctx.templates.length), 1 /* TEXT */),
+        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.templates, (p) => {
+          return (_openBlock(), _createElementBlock("div", {
+            class: "preset",
+            key: p.name
+          }, [
+            _createElementVNode("div", null, [
+              _createElementVNode("b", null, _toDisplayString(p.name), 1 /* TEXT */),
+              _createElementVNode("small", null, _toDisplayString(p.maps[0].keys.join(' + ')) + " ↔ " + _toDisplayString(p.maps[1].keys.join(' + ')) + " · ±" + _toDisplayString(_ctx.money(p.tol)), 1 /* TEXT */)
+            ]),
+            _createElementVNode("button", {
+              onClick: $event => (_ctx.applyPreset(p)),
+              disabled: !_ctx.files.every(Boolean)
+            }, _toDisplayString(_ctx.t('套用','Apply')), 9 /* TEXT, PROPS */, _hoisted_95),
+            _createElementVNode("button", {
+              class: "quiet",
+              onClick: $event => (_ctx.removePreset(p.name))
+            }, _toDisplayString(_ctx.t('删除','Delete')), 9 /* TEXT, PROPS */, _hoisted_96)
+          ]))
+        }), 128 /* KEYED_FRAGMENT */))
+      ])
+    ], 512 /* NEED_PATCH */),
+    _createElementVNode("dialog", _hoisted_97, [
+      _createElementVNode("div", _hoisted_98, [
+        _createElementVNode("div", _hoisted_99, [
           _createElementVNode("h2", null, _toDisplayString(_ctx.t('匹配规则','Match rules')), 1 /* TEXT */),
           _createElementVNode("button", {
             class: "quiet",
@@ -548,23 +805,23 @@ return function render(_ctx, _cache) {
             onClick: $event => (_ctx.ruleDlg.close())
           }, [
             _createVNode(_component_Icon, { name: "x" })
-          ], 8 /* PROPS */, _hoisted_60)
+          ], 8 /* PROPS */, _hoisted_100)
         ]),
         _createElementVNode("label", null, [
           _createTextVNode(_toDisplayString(_ctx.t('金额容差（含边界）','Absolute tolerance, inclusive')), 1 /* TEXT */),
           _withDirectives(_createElementVNode("input", {
             "onUpdate:modelValue": $event => ((_ctx.draft.tol) = $event),
             inputmode: "decimal"
-          }, null, 8 /* PROPS */, _hoisted_61), [
+          }, null, 8 /* PROPS */, _hoisted_101), [
             [_vModelText, _ctx.draft.tol]
           ])
         ]),
         _createElementVNode("p", null, _toDisplayString(_ctx.t('同一币种，最多两位小数。差额绝对值不超过容差时记为已匹配。','Use one currency and up to two decimals. Differences within tolerance are marked as matched.')), 1 /* TEXT */),
-        _createElementVNode("label", _hoisted_62, [
+        _createElementVNode("label", _hoisted_102, [
           _withDirectives(_createElementVNode("input", {
             type: "checkbox",
             "onUpdate:modelValue": $event => ((_ctx.draft.fold) = $event)
-          }, null, 8 /* PROPS */, _hoisted_63), [
+          }, null, 8 /* PROPS */, _hoisted_103), [
             [_vModelCheckbox, _ctx.draft.fold]
           ]),
           _createTextVNode(_toDisplayString(_ctx.t('匹配时忽略英文字母大小写','Ignore case in keys')), 1 /* TEXT */)
@@ -572,21 +829,21 @@ return function render(_ctx, _cache) {
         (_ctx.draft.extra&&_ctx.files.every(Boolean))
           ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
               _createElementVNode("h3", null, _toDisplayString(_ctx.t('第二匹配字段（可选）','Second key (optional)')), 1 /* TEXT */),
-              _createElementVNode("div", _hoisted_64, [
+              _createElementVNode("div", _hoisted_104, [
                 (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.files, (f, i) => {
                   return (_openBlock(), _createElementBlock("label", null, [
                     _createTextVNode(_toDisplayString(_ctx.types[i]), 1 /* TEXT */),
                     _withDirectives(_createElementVNode("select", {
                       "onUpdate:modelValue": $event => ((_ctx.draft.extra[i]) = $event)
                     }, [
-                      _createElementVNode("option", _hoisted_66, _toDisplayString(_ctx.t('不使用','None')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_106, _toDisplayString(_ctx.t('不使用','None')), 1 /* TEXT */),
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.sheet(i).headers, (h, j) => {
                         return (_openBlock(), _createElementBlock("option", {
                           value: j,
-                          disabled: f.map.keys[0]===j||f.map.amount===j
-                        }, _toDisplayString(h), 9 /* TEXT, PROPS */, _hoisted_67))
+                          disabled: f.map.keys[0]===j||f.map.amount===j||f.map.date===j
+                        }, _toDisplayString(h), 9 /* TEXT, PROPS */, _hoisted_107))
                       }), 256 /* UNKEYED_FRAGMENT */))
-                    ], 8 /* PROPS */, _hoisted_65), [
+                    ], 8 /* PROPS */, _hoisted_105), [
                       [_vModelSelect, _ctx.draft.extra[i]]
                     ])
                   ]))
@@ -596,19 +853,19 @@ return function render(_ctx, _cache) {
             ], 64 /* STABLE_FRAGMENT */))
           : _createCommentVNode("v-if", true),
         (!_ctx.valid)
-          ? (_openBlock(), _createElementBlock("p", _hoisted_68, _toDisplayString(_ctx.t('请输入有效的非负容差，第二字段需两侧同时选择。','Use a valid nonnegative tolerance and choose both additional keys or neither.')), 1 /* TEXT */))
+          ? (_openBlock(), _createElementBlock("p", _hoisted_108, _toDisplayString(_ctx.t('请输入有效的非负容差，第二字段需两侧同时选择。','Use a valid nonnegative tolerance and choose both additional keys or neither.')), 1 /* TEXT */))
           : _createCommentVNode("v-if", true),
         _createElementVNode("button", {
           class: "primary full",
           disabled: !_ctx.valid,
           onClick: _ctx.apply
-        }, _toDisplayString(_ctx.t('应用规则','Apply rules')), 9 /* TEXT, PROPS */, _hoisted_69)
+        }, _toDisplayString(_ctx.t('应用规则','Apply rules')), 9 /* TEXT, PROPS */, _hoisted_109)
       ])
     ], 512 /* NEED_PATCH */),
-    _createElementVNode("dialog", _hoisted_70, [
+    _createElementVNode("dialog", _hoisted_110, [
       (_ctx.item)
-        ? (_openBlock(), _createElementBlock("div", _hoisted_71, [
-            _createElementVNode("div", _hoisted_72, [
+        ? (_openBlock(), _createElementBlock("div", _hoisted_111, [
+            _createElementVNode("div", _hoisted_112, [
               _createElementVNode("h2", null, _toDisplayString(_ctx.item.key), 1 /* TEXT */),
               _createElementVNode("button", {
                 class: "quiet",
@@ -616,7 +873,7 @@ return function render(_ctx, _cache) {
                 onClick: $event => (_ctx.detailDlg.close())
               }, [
                 _createVNode(_component_Icon, { name: "x" })
-              ], 8 /* PROPS */, _hoisted_73)
+              ], 8 /* PROPS */, _hoisted_113)
             ]),
             _createElementVNode("span", {
               class: _normalizeClass(["badge", _ctx.item.status])
@@ -627,13 +884,16 @@ return function render(_ctx, _cache) {
             _createElementVNode("p", null, _toDisplayString(_ctx.notes(_ctx.item)), 1 /* TEXT */),
             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.item.sides, (side, i) => {
               return (_openBlock(), _createElementBlock("div", { key: i }, [
-                _createElementVNode("h3", null, _toDisplayString(_ctx.types[i]) + " · " + _toDisplayString(_ctx.files[i]?.name), 1 /* TEXT */),
+                _createElementVNode("h3", null, _toDisplayString(_ctx.types[i]), 1 /* TEXT */),
                 (!side.length)
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_74, "—"))
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_114, "—"))
                   : _createCommentVNode("v-if", true),
                 (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(side, (r) => {
-                  return (_openBlock(), _createElementBlock("div", _hoisted_75, [
-                    _createElementVNode("span", null, "#" + _toDisplayString(r.line), 1 /* TEXT */),
+                  return (_openBlock(), _createElementBlock("div", _hoisted_115, [
+                    _createElementVNode("span", _hoisted_116, [
+                      _createTextVNode(_toDisplayString(r.file) + " · " + _toDisplayString(r.tab) + " #" + _toDisplayString(r.line), 1 /* TEXT */),
+                      _createElementVNode("small", null, _toDisplayString(r.day), 1 /* TEXT */)
+                    ]),
                     _createElementVNode("span", null, _toDisplayString(r.key||'∅'), 1 /* TEXT */),
                     _createElementVNode("strong", null, _toDisplayString(r.raw==null||r.raw===''?'—':r.raw), 1 /* TEXT */)
                   ]))
@@ -644,9 +904,9 @@ return function render(_ctx, _cache) {
           ]))
         : _createCommentVNode("v-if", true)
     ], 512 /* NEED_PATCH */),
-    _createElementVNode("dialog", _hoisted_76, [
-      _createElementVNode("div", _hoisted_77, [
-        _createElementVNode("div", _hoisted_78, [
+    _createElementVNode("dialog", _hoisted_117, [
+      _createElementVNode("div", _hoisted_118, [
+        _createElementVNode("div", _hoisted_119, [
           _createElementVNode("h2", null, _toDisplayString(_ctx.t('使用说明','Quick guide')), 1 /* TEXT */),
           _createElementVNode("button", {
             class: "quiet",
@@ -654,22 +914,24 @@ return function render(_ctx, _cache) {
             onClick: $event => (_ctx.helpDlg.close())
           }, [
             _createVNode(_component_Icon, { name: "x" })
-          ], 8 /* PROPS */, _hoisted_79)
+          ], 8 /* PROPS */, _hoisted_120)
         ]),
         _createElementVNode("h3", null, _toDisplayString(_ctx.t('1. 导入两张表','1. Choose two files')), 1 /* TEXT */),
-        _createElementVNode("p", null, _toDisplayString(_ctx.t('分别导入订单表和收款表，首个真实文件会清除两份示例。支持 XLSX、CSV 和 TSV。首个非空行为列名。每文件不超过 25 MB，每表最多 10 万行、300 列。大文件建议分批处理。','Import orders and payments. The first real file clears both samples. Use XLSX, CSV or TSV with headers in the first non-empty row. Limit 25 MB per file, 100,000 rows and 300 columns per sheet. Split large files into batches.')), 1 /* TEXT */),
+        _createElementVNode("p", null, _toDisplayString(_ctx.t('同一侧可多选文件，点击文件名管理清单。首个真实文件会清除全部示例。支持 XLSX、CSV 和 TSV。首个非空行为列名。每文件不超过 25 MB，每表最多 10 万行、300 列。大文件建议分批处理。','Select multiple files per side. Click the file name to manage the list. The first real file clears both samples. Use XLSX, CSV or TSV with headers in the first non-empty row. Limit 25 MB per file, 100,000 rows and 300 columns per sheet. Split large files into batches.')), 1 /* TEXT */),
         _createElementVNode("h3", null, _toDisplayString(_ctx.t('2. 核对字段和金额','2. Check the fields')), 1 /* TEXT */),
         _createElementVNode("p", null, _toDisplayString(_ctx.t('请核对自动选中的字段。订单号按文本匹配，保留前导零，去除首尾空格。超长编号请先在源表保存为文本。公式只读取缓存结果。请使用同一币种，示例格式 1,234.56，支持负数，不做汇率换算。','Verify the suggested columns. Keys are trimmed text, including leading zeros. Store long IDs as text. Formulas use cached results only. Use a single currency and a decimal point, e.g. 1,234.56. Negative amounts are supported. No currency conversion.')), 1 /* TEXT */),
-        _createElementVNode("h3", null, _toDisplayString(_ctx.t('3. 处理异常并导出','3. Review and export')), 1 /* TEXT */),
+        _createElementVNode("h3", null, _toDisplayString(_ctx.t('3. 保存规则，按月复用','3. Save rules and reuse them')), 1 /* TEXT */),
+        _createElementVNode("p", null, _toDisplayString(_ctx.t('在规则模板中命名保存。下月先导入两侧文件，再套用模板、选择报表期间并生成月报。以各自的业务日期按自然月统计，跨月交易可能只出现在一侧。','Save a named template. Next time, import both sides, apply it, then select a month. Orders and payments are filtered by their own dates. Cross-month pairs may appear on only one side.')), 1 /* TEXT */),
+        _createElementVNode("h3", null, _toDisplayString(_ctx.t('4. 处理异常并导出','4. Review and export')), 1 /* TEXT */),
         _createElementVNode("p", null, _toDisplayString(_ctx.t('重复键不合计，缺失键不配对。点击任意记录查看原始行号。导出包含概览、全部结果和来源明细。文件只在浏览器内处理，刷新后清空。','Duplicate keys are not summed and blank keys never match. Click a record for source rows. Export includes the summary, all results and source details. Files stay in the browser and are discarded on refresh.')), 1 /* TEXT */),
         _createElementVNode("button", {
           class: "full",
           onClick: $event => (_ctx.helpDlg.close())
-        }, _toDisplayString(_ctx.t('知道了','Got it')), 9 /* TEXT, PROPS */, _hoisted_80)
+        }, _toDisplayString(_ctx.t('知道了','Got it')), 9 /* TEXT, PROPS */, _hoisted_121)
       ])
     ], 512 /* NEED_PATCH */),
     (_ctx.busy)
-      ? (_openBlock(), _createElementBlock("div", _hoisted_81, [
+      ? (_openBlock(), _createElementBlock("div", _hoisted_122, [
           _createElementVNode("span", null, _toDisplayString(_ctx.busy), 1 /* TEXT */)
         ]))
       : _createCommentVNode("v-if", true)
@@ -709,14 +971,14 @@ function reconcile(sheets, maps, tolerance, fold) {
     for (const row of sheet.rows) {
       const parts = keys.map(k=> String(row.cells[k] ?? '').trim());
       const blank = parts.includes('');
-      const id = blank ? i+'#'+row.line : JSON.stringify(fold?parts.map(s=>s.toLowerCase()):parts);
+      const id = blank ? i+'#'+(row.source??0)+'#'+row.line : JSON.stringify(fold?parts.map(s=>s.toLowerCase()):parts);
       let item = byId.get(id);
       if (!item) {
         item = {key:parts.map(x=>x||'∅').join(' / '), parts, sides:[[],[]], blank};
         byId.set(id,item);
       }
       const raw = row.cells[amount];
-      item.sides[i].push({line:row.line, key:parts.join(' / '), raw, value:cents(raw)});
+      item.sides[i].push({file:row.file,tab:row.tab,day:row.day,dateRaw:row.dateRaw,line:row.line, key:parts.join(' / '), raw, value:cents(raw)});
     }
   });
   const rows = Array.from(byId.values());
@@ -851,7 +1113,7 @@ function report(ExcelJS, data, names, labels, notes, options,t){
   summary.addRow([t('对账组数','Groups'),data.rows.length]);
   for(const s of statuses)summary.addRow([labels[s],data.counts[s]]);
   const grid=mk(t('对账结果','Results'),[t('组号','Group'),t('匹配键','Key'),names[0],names[1],t('差额（收款减订单）','Paid minus order'),t('状态','Status'),t('说明','Explanation'),t('订单行数','Order rows'),t('收款行数','Payment rows')],[11,32,19,19,24,23,54,16,16]);
-  const raw=mk(t('来源明细','Source rows'),[t('组号','Group'),t('来源','Source'),t('原记录序号','Record no.'),t('匹配键','Key'),t('原金额','Raw amount'),t('解析金额','Amount'),t('状态','Status')],[11,22,17,36,24,20,23]);
+  const raw=mk(t('来源明细','Source rows'),[t('组号','Group'),t('来源','Source'),t('原记录序号','Record no.'),t('匹配键','Key'),t('原金额','Raw amount'),t('解析金额','Amount'),t('状态','Status'),t('文件名','File'),t('工作表','Sheet'),t('日期','Date')],[11,22,17,36,24,20,23,38,23,24]);
   const num=v=>v==null?null:v/100;
   const fmt='#,##0.00;[Red](#,##0.00);0.00';
   data.rows.forEach((item,i)=>{
@@ -861,13 +1123,185 @@ function report(ExcelJS, data, names, labels, notes, options,t){
     r.getCell(6).font={bold:true,color:{argb:'FF'+colors[status]}};
     r.getCell(6).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+({match:'E2F7EF',diff:'FFF1D8',left:'FFE6EB',right:'E7EEFF',dup:'F2E9FF',invalid:'F2EDE7'})[status]}};
     sides.forEach((side,k)=>side.forEach(x=>{
-      const rr=raw.addRow([i+1,names[k],x.line,x.key,String(x.raw??''),num(x.value),labels[status]]);
+      const rr=raw.addRow([i+1,names[k],x.line,x.key,String(x.raw??''),num(x.value),labels[status],x.file??'',x.tab??'',x.day||String(x.dateRaw??'')]);
       rr.getCell(6).numFmt=fmt;
     }));
   });
   grid.autoFilter='A1:I1';
-  raw.autoFilter='A1:G1';
+  raw.autoFilter='A1:J1';
   return book;
+}
+
+
+
+function isoDay(value) {
+  // Reject ambiguous day/month and serial numbers with unknown date systems.
+  const m=String(value??'').trim().match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?(?:(?:T| )\d\d?:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)?)?$/);
+  if(!m)return '';
+  const [,y,mo,d]=m, date=new Date(Date.UTC(+y,+mo-1,+d));
+  if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+mo-1||date.getUTCDate()!==+d)return '';
+  return date.toISOString().slice(0,10);
+}
+
+function describeMap(headers,map){
+  return {keys:map.keys.map(k=>headers[k]),amount:headers[map.amount],date:headers[map.date]??null};
+}
+
+function mapByName(headers,rule){
+  const pos=name=>headers.indexOf(name);
+  const map={keys:rule.keys.map(pos),amount:pos(rule.amount),date:rule.date==null?-1:pos(rule.date)};
+  const ids=[...map.keys,map.amount,...(rule.date==null?[]:[map.date])];
+  if(ids.includes(-1)||new Set(ids).size!==ids.length)return null;
+  return map;
+}
+
+// The intersection of headers lets users combine reordered files without a positional join.
+function combine(parts,i,previous,t){
+  if(!parts.length)return null;
+  const selected=parts.map(f=>f.sheets[f.idx]);
+  const headers=selected[0].headers.filter(h=>selected.every(s=>s.headers.includes(h)));
+  if(headers.length<2)throw Error(t('同侧文件至少需要两个同名字段。请核对表头和工作表。','Files on one side need at least two common headers. Check the selected sheets.'));
+  const total=selected.reduce((n,s)=>n+s.rows.length,0);
+  if(total>100000)throw Error(t('合并后单侧超过 10 万行，请拆分批次。','Split this batch into at most 100,000 rows per side.'));
+  const rows=[];
+  selected.forEach((s,p)=>{
+    const idx=headers.map(h=>s.headers.indexOf(h));
+    const keep=idx.every((j,k)=>j===k);
+    for(const row of s.rows) {
+      rows.push({cells:keep?row.cells:idx.map(j=>row.cells[j]),line:row.line,file:parts[p].name,tab:s.name,source:p});
+    }
+  });
+  const stored=previous&&describeMap(previous.headers,previous.map);
+  const map=stored?mapByName(headers,stored):{...guess(headers,i),date:headers.findIndex(h=>/日期|时间|账期|date|paid at|created at|timestamp/i.test(h))};
+  if(!map)throw Error(t('新表缺少已选字段。请先统一表头或清空后重新导入。','Missing a selected field. Align the headers or clear the batch before importing.'));
+  return {parts,headers,rows,map};
+}
+
+function batchDates(files){
+  const months=new Set();
+  const sides=files.map(f=>{
+    if(!f)return [];
+    return f.rows.map(row=>{
+      const dateRaw=f.map.date>=0?row.cells[f.map.date]:'';
+      const day=isoDay(dateRaw);
+      if(day)months.add(day.slice(0,7));
+      return {...row,day,dateRaw};
+    });
+  });
+  return {sides,months:[...months].sort().reverse(),ready:files.every(f=>f&&f.map.date>=0)};
+}
+
+function summarize(batch,files,period){
+  const days=new Map(), excluded=[], sources=[], totals=[0,0];
+  const inc=(a,b)=>{
+    const n=a+b;
+    return a==null||!Number.isSafeInteger(n)||Math.abs(n)>999999999999999?null:n;
+  };
+  const tables=batch.sides.map((side,i)=>{
+    const rows=[];
+    const audit=files[i].parts.map(part=>({side:i,file:part.name,tab:part.sheets[part.idx].name,all:0,included:0,other:0,badDate:0,badAmount:0,total:0}));
+    sources.push(...audit);
+    for(const row of side){
+      const s=audit[row.source];
+      s.all++;
+      if(!row.day && files[i].map.date>=0){
+        s.badDate++;
+        if(period){excluded.push({side:i,row,key:files[i].map.keys.map(k=>row.cells[k]).join(' / '),amount:row.cells[files[i].map.amount]});continue}
+      }
+      if(period&&!row.day.startsWith(period+'-')){s.other++;continue}
+      s.included++;rows.push(row);
+      const v=cents(row.cells[files[i].map.amount]);
+      const d=row.day||'';
+      if(!days.has(d))days.set(d,{date:d,count:[0,0],amount:[0,0],invalid:0});
+      const day=days.get(d);
+      day.count[i]++;
+      if(v==null){s.badAmount++;day.invalid++;continue}
+      s.total=inc(s.total,v);totals[i]=inc(totals[i],v);day.amount[i]=inc(day.amount[i],v);
+    }
+    return {rows};
+  });
+  return {tables,totals,sources,excluded,days:Array.from(days.values()).sort((a,b)=>a.date.localeCompare(b.date)),
+    badAmount:sources.reduce((a,b)=>a+b.badAmount,0),other:sources.reduce((a,b)=>a+b.other,0)};
+}
+
+function demoParts(i){
+  const matrix=i?samplePayments:sampleOrders;
+  const head=[...matrix[0],i?'Payment date':'Order date'];
+  const entries=matrix.slice(1).map((r,k)=>[...r,'2026-11-'+String(k+1).padStart(2,'0')]);
+  const extra=i?[['SO-10502','East',120,'2026-12-01'],['SO-10503','North',190,'2026-12-02']]:
+                [['SO-10502','East',120,'2026-12-01'],['SO-10503','North',200,'2026-12-02']];
+  return [entries.slice(0,9),entries.slice(9).concat(extra)].map((rows,k)=>{
+    const matrix=[head,...rows];
+    return {name:(i?'payments':'orders')+'-0'+(k+1)+'.csv',idx:0,sheets:[{name:'CSV',...table(k?matrix.map(r=>[r[1],r[0],r[3],r[2]]):matrix)}]};
+  });
+}
+
+function addMonthlySheets(book,summary,period,types,t,result,labels,notes){
+  const num=n=>n==null?null:n/100;
+  const fmt='#,##0.00;[Red](#,##0.00);0.00';
+  function add(title,headers,widths,rows,amounts){
+    const ws=book.addWorksheet(title,{views:[{state:'frozen',ySplit:1}]});
+    ws.columns=widths.map(width=>({width}));
+    const head=ws.addRow(headers);head.height=27;
+    head.eachCell(c=>{
+      c.font={bold:true,color:{argb:'FFFFFFFF'}};
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF006F63'}};
+      c.alignment={vertical:'middle',indent:1};
+    });
+    for(const row of rows){
+      const r=ws.addRow(row);
+      for(const j of amounts)r.getCell(j).numFmt=fmt;
+      if(r.number%2===0)r.eachCell(c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F7FA'}});
+    }
+    ws.autoFilter={from:{row:1,column:1},to:{row:1,column:headers.length}};
+    return ws;
+  }
+  const summaryTab=book.worksheets[0];
+  const label=period||t('全部日期','All dates');
+  summaryTab.name=period?t('月报概览','Monthly summary'):t('批次概览','Batch summary');
+  summaryTab.spliceRows(2,0,
+    [t('期间','Period'),label],
+    [t('订单原始金额合计','Gross order amounts'),num(summary.totals[0])],
+    [t('收款原始金额合计','Gross payment amounts'),num(summary.totals[1])],
+    [t('匹配率','Match rate'),result.rows.length?result.counts.match/result.rows.length:0],
+    [t('待处理组数','Groups to review'),result.rows.length-result.counts.match],
+    [t('统计口径','Basis'),t('按两侧各自日期筛选。原始合计含重复行，跳过无效金额，不代表实际欠款。','Each side uses its own date. Totals include duplicates and skip invalid amounts. Not receivables.')],
+    [t('无效金额行数','Invalid amounts'),summary.badAmount],
+    [t('期间外行数','Out-of-period rows'),summary.other],
+    [t('日期不明未计入','Undated exclusions'),summary.excluded.length]);
+  for(const r of [3,4])summaryTab.getCell('B'+r).numFmt=fmt;
+  for(const r of [2,3,4])summaryTab.getRow(r).font={bold:true,color:{argb:'FF007462'}};
+  summaryTab.getCell('B5').numFmt='0.0%';
+  summaryTab.getCell('B7').alignment={wrapText:true};summaryTab.getRow(7).height=40;
+  summaryTab.getColumn(1).width=32;
+  summaryTab.pageSetup={orientation:'portrait',fitToPage:true,fitToHeight:1,fitToWidth:1};
+  summaryTab.eachRow((row,n)=>{
+    if(n===1)return;
+    if(n!==7)row.height=n<=6?26:20;
+    row.eachCell((c,j)=>{
+      c.alignment={...c.alignment,vertical:'middle',horizontal:'left',indent:1};
+      const key=n<=6;
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:key?(n===6?'FFFFF0D6':'FFE2F4F1'):(n%2===0?'FFF2F6FA':'FFFFFFFF')}};
+      c.font={bold:key&&j===2,size:key?12:11,color:{argb:key&&n===6?'FF9B4801':'FF18394C'}};
+    });
+  });
+  add(t('每日汇总','Daily totals'),t(['日期','订单行数','收款行数','订单原始合计','收款原始合计','无效金额行数'],['Date','Order rows','Payment rows','Gross orders','Gross payments','Invalid amounts']),
+    [21,16,18,23,23,20],summary.days.map(d=>[d.date||t('日期不明','Undated'),...d.count,...d.amount.map(num),d.invalid]),[4,5]);
+  add(t('文件清单','File audit'),t(['来源','文件名','工作表','导入行数','计入行数','其他月份','日期异常','计入的无效金额行数','原始金额合计'],['Side','File','Sheet','Total rows','Included','Other months','Invalid dates','Invalid amounts in scope','Gross amount']),
+    [16,36,22,15,15,19,19,28,24],summary.sources.map(s=>[types[s.side],s.file,s.tab,s.all,s.included,s.other,s.badDate,s.badAmount,num(s.total)]),[9]);
+  if(summary.excluded.length)add(t('日期异常','Date exceptions'),t(['来源','文件名','工作表','原记录序号','匹配键','原日期','原金额'],['Side','File','Sheet','Record','Key','Raw date','Raw amount']),
+    [16,36,22,16,32,26,22],summary.excluded.map(x=>[types[x.side],x.row.file,x.row.tab,x.row.line,x.key,String(x.row.dateRaw??''),String(x.amount??'')]),[]);
+
+  function* reviewRows(){
+    for(const [i,r] of result.rows.entries()){
+      if(r.status==='match')continue;
+      yield [i+1,r.key,labels[r.status],num(r.a),num(r.b),num(r.delta),notes(r),'',''];
+    }
+  }
+  const ws=add(t('待处理清单','Review queue'),t(['组号','匹配键','状态','订单金额','收款金额','差额','核查原因','处理人','处理备注'],['Group','Key','Status','Orders','Payments','Difference','Reason','Owner','Resolution']),
+    [10,34,22,18,18,18,56,18,42],reviewRows(),[4,5,6]);
+  ws.properties.tabColor={argb:'FFDE8D2B'};
+  ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'};
 }
 
 const {createApp,ref,computed,shallowRef,watch,markRaw,h}=Vue;
@@ -896,28 +1330,87 @@ createApp({components:{Icon},render,setup(){
     {all:'All',match:'Matched',diff:'Difference',left:'Orders only',right:'Payments only',dup:'Duplicates',invalid:'Invalid'}));
   const files=ref([null,null]),sample=ref(false),busy=ref(''),error=ref(''),hover=ref(-1),filter=ref('all'),query=ref(''),page=ref(1),per=ref(10);
   const ruleDlg=ref(null),detailDlg=ref(null),helpDlg=ref(null),item=shallowRef(null),draft=ref({}),tolerance=ref(0),fold=ref(false);
-  const sheet=i=>files.value[i]?.sheets[files.value[i].idx];
-  function select(i,idx){
-    const file=files.value[i];file.idx=idx;
-    file.map=guess(sheet(i).headers,i);
-    files.value[1-i]?.map.keys.splice(1);
-    resetView();
-  }
-  function resetView(){filter.value='all';query.value='';page.value=1;error.value=''}
-  function clear(){files.value=[null,null];sample.value=false;tolerance.value=0;fold.value=false;resetView()}
+
+  const period=ref(''),active=ref(''),templates=ref([]),presetName=ref(''),templateError=ref(''),templateDlg=ref(null);
+  const fileDlg=ref(null),sideIndex=ref(0),staged=ref([]),fileError=ref(''),notice=ref('');
+  const storageKey='sheetmatch.rules.v2';
+  try{const data=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(data))templates.value=data}catch{}
+  const sheet=i=>files.value[i];
+  const dates=computed(()=>batchDates(files.value));
+  const mappingError=computed(()=>files.value.some(f=>{
+    if(!f)return false;
+    const {keys,amount,date}=f.map;
+    return keys.includes(amount)||(date>=0&&(keys.includes(date)||date===amount));
+  }));
+  const summary=computed(()=>files.value.includes(null)||mappingError.value ? null : summarize(dates.value,files.value,period.value));
+  const result=computed(()=>summary.value?reconcile(summary.value.tables,files.value.map(f=>f.map),tolerance.value,fold.value):null);
+  const monthOptions=computed(()=>dates.value.ready?dates.value.months:[]);
+  const exportOK=computed(()=>!!result.value&&!busy.value&&summary.value.totals.every(n=>n!=null)&&summary.value.sources.every(s=>s.total!=null)&&summary.value.days.every(d=>d.amount.every(n=>n!=null)));
+  function resetView(){filter.value='all';query.value='';page.value=1;error.value='';notice.value=''}
+  function clear(){files.value=[null,null];sample.value=false;period.value='';active.value='';tolerance.value=0;fold.value=false;resetView()}
   function example(){
     clear();sample.value=true;
-    files.value=[sampleOrders,samplePayments].map((rows,i)=>{
-      const tab=table(rows);
-      return {name:['orders.csv','payments.csv'][i],idx:0,sheets:markRaw([{name:'CSV',...tab}]),map:guess(tab.headers,i)};
-    });
+    files.value=[0,1].map(i=>prepare(demoParts(i),i,null));
+    period.value='2026-11';
+  }
+  function prepare(parts,i,prev){
+    const f=combine(parts,i,prev,t);
+    if(f){
+      markRaw(f.rows);markRaw(f.parts);
+      if(!prev&&[...f.map.keys,f.map.amount].includes(f.map.date))f.map.date=-1;
+    }
+    return f;
+  }
+  function openBatch(i,parts=files.value[i]?.parts||[]){
+    sideIndex.value=i;
+    staged.value=parts.map(p=>({...p,sheets:markRaw(p.sheets)}));
+    fileError.value='';
+    fileDlg.value.showModal();
+  }
+  function commitBatch(){
+    const i=sideIndex.value,parts=staged.value.map(p=>({name:p.name,idx:p.idx,sheets:p.sheets}));
+    try{
+      if(!parts.length&&!files.value[i]){fileDlg.value.close();return}
+      const replacingSample=sample.value&&staged.value.some(p=>p.real);
+      const prev=replacingSample?null:files.value[i];
+      const combined=prepare(parts,i,prev);
+      if(replacingSample)clear();
+      files.value[i]=combined;
+      if(!combined){files.value[1-i]?.map.keys.splice(1);active.value=''}
+      if(!monthOptions.value.includes(period.value))period.value='';
+      resetView();fileDlg.value.close();staged.value=[];
+    }catch(e){fileError.value=e.message}
+  }
+  function openTemplates(){presetName.value=active.value;templateError.value='';templateDlg.value.showModal()}
+  function persist(list){
+    try{localStorage.setItem(storageKey,JSON.stringify(list));templates.value=list;return true}
+    catch{templateError.value=t('当前浏览器禁止保存。请在普通窗口中打开。','Storage unavailable. Try a regular browser window.');return false}
+  }
+  const existing=computed(()=>templates.value.some(r=>r.name===presetName.value.trim()));
+  function savePreset(){
+    const name=presetName.value.trim();
+    if(!name||!result.value)return;
+    const preset={name,tol:tolerance.value,fold:fold.value,maps:files.value.map(f=>describeMap(f.headers,f.map))};
+    if(!persist([preset,...templates.value.filter(r=>r.name!==name)]))return;
+    active.value=name;notice.value=t('规则已保存到本机。','Rules saved locally.');templateDlg.value.close();
+  }
+  function removePreset(n){
+    if(!confirm(t('从本机删除模板「','Remove local template “')+n+t('」？','”?')))return;
+    if(persist(templates.value.filter(r=>r.name!==n))&&active.value===n)active.value='';
+  }
+  function applyPreset(p){
+    if(!files.value.every(Boolean))return;
+    const maps=files.value.map((f,i)=>mapByName(f.headers,p.maps[i]));
+    if(maps.includes(null)){
+      const missing=files.value.flatMap((f,i)=>[...p.maps[i].keys,p.maps[i].amount,p.maps[i].date].filter(k=>k!=null&&!f.headers.includes(k)).map(k=>types.value[i]+' · '+k));
+      templateError.value=t('无法套用，缺少字段：','Missing columns: ')+missing.join(', ');
+      return;
+    }
+    files.value.forEach((f,i)=>f.map=maps[i]);
+    tolerance.value=p.tol;fold.value=p.fold;active.value=p.name;period.value='';
+    resetView();notice.value=t('模板已应用，请确认报表月份。','Rules applied. Check the reporting month.');templateDlg.value.close();
   }
   example();
-  const mappingError=computed(()=>files.value.some(f=>f && f.map.keys.includes(f.map.amount)));
-  const result=computed(()=>{
-    if(files.value.includes(null)||mappingError.value)return null;
-    return reconcile([sheet(0),sheet(1)],files.value.map(f=>f.map),tolerance.value,fold.value);
-  });
   const shown=computed(()=>{
     const q=query.value.trim().toLowerCase();
     return result.value?.rows.filter(r=>(filter.value==='all'||filter.value===r.status||(filter.value==='review'&&r.status!=='match'))&&(!q||r.search.includes(q)))||[];
@@ -938,22 +1431,33 @@ createApp({components:{Icon},render,setup(){
   };
   function info(r){item.value=r;detailDlg.value.showModal()}
   const paint=()=>new Promise(resolve=>setTimeout(resolve,35));
+
   async function load(i,list){
     hover.value=-1;if(busy.value||!list?.length)return;
     const inputs=Array.from(list);
-    if(inputs.length>2){error.value=t('请一次选择一到两个文件。','Choose one or two files.');return}
-    busy.value=t('正在读取表格…','Reading files…');error.value='';
+    const editing=fileDlg.value.open;
+    const existing=editing?[...staged.value]:sample.value?[]:[...(files.value[i]?.parts||[])];
+    busy.value=t('正在读取表格…','Reading files…');error.value='';fileError.value='';
+    let name='';
     try{
-      await paint();
-      const ready=[];
-      for(const f of inputs)ready.push({name:f.name,sheets:markRaw(await readSheets(f,ExcelJS,Papa,t)),idx:0});
-      if(sample.value||ready.length===2)clear();
-      for(let j=0;j<ready.length;j++){
-        const dest=(i+j)%2;
-        files.value[dest]=ready[j];select(dest,0);
+      const combined=[...existing];
+      for(const f of inputs){
+        name=f.name;
+        if(combined.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error(t('此侧已有同名文件。请先移除或重命名。','File name already present on this side. Remove it first or rename it.'));
+        busy.value=t('正在读取 ','Reading ')+name;
+        await paint();
+        const sheets=markRaw(await readSheets(f,ExcelJS,Papa,t));
+        combined.push({name,sheets,idx:0,real:true});
       }
-    }catch(e){error.value=t('导入失败。','Import failed. ')+(e.message?.includes('xlsx')||/[\u4e00-\u9fff]|^Use |^Check |^Include |^Split |^Worksheet/.test(e.message)?e.message:t('请检查文件格式、编码或密码保护。','Check the file format, encoding or password protection.'))}
-    finally{busy.value=''}
+      if(editing)staged.value=combined;
+      else{
+        openBatch(i,combined);
+        if(inputs.length===1&&combined.length===1&&combined[0].sheets.length===1)commitBatch();
+      }
+    }catch(e){
+      const msg=name+' · '+(e.message||t('无法读取','Could not read file'));
+      if(editing)fileError.value=msg;else error.value=msg;
+    }finally{busy.value=''}
   }
   function rules(){
     draft.value={tol:(tolerance.value/100).toFixed(2),fold:fold.value,extra:files.value.map(f=>f?.map.keys[1]??-1)};
@@ -963,38 +1467,39 @@ createApp({components:{Icon},render,setup(){
     let d=draft.value;const n=cents(d.tol);
     if(n==null||n<0||!d.extra)return false;
     if(d.extra.every(k=>k===-1))return true;
-    return d.extra.every((k,i)=>k>=0 && files.value[i] && k!==files.value[i].map.keys[0] && k!==files.value[i].map.amount);
+    return d.extra.every((k,i)=>k>=0 && files.value[i] && k!==files.value[i].map.keys[0] && k!==files.value[i].map.amount && k!==files.value[i].map.date);
   });
   function apply(){
     if(!valid.value)return;
     tolerance.value=cents(draft.value.tol);fold.value=draft.value.fold;
     files.value.forEach((f,i)=>{if(f) f.map.keys=[f.map.keys[0],draft.value.extra[i]].filter(k=>k>=0)});
-    resetView();ruleDlg.value.close();
+    active.value="";resetView();ruleDlg.value.close();
   }
-  function changed(){files.value.forEach(f=>f?.map.keys.splice(1));resetView()}
+  function changed(){active.value="";period.value="";files.value.forEach(f=>f?.map.keys.splice(1));resetView()}
   async function download(){
-    if(!result.value||busy.value)return;
+    if(!exportOK.value)return;
     busy.value=t('正在生成 Excel 报告…','Building workbook…');error.value='';
     try{
       await paint();
       const options=[[t('数据来源','Dataset'),sample.value?t('模拟数据','Sample'):t('本地文件','Local files')]];
       files.value.forEach((f,i)=>{
         const s=sheet(i);
-        options.push([types.value[i],f.name+' / '+s.name],[types.value[i]+t('行数',' rows'),s.rows.length],
+        options.push([types.value[i]+t('文件数',' files'),f.parts.length],[t('日期字段','Date field'),s.headers[f.map.date]||'—'],[types.value[i]+t('行数',' rows'),s.rows.length],
         [t('匹配字段','Key fields'),f.map.keys.map(k=>s.headers[k]).join(' / ')],[t('金额字段','Amount field'),s.headers[f.map.amount]]);
       });
-      options.push([t('金额容差','Tolerance'),tolerance.value/100],[t('忽略大小写','Ignore case'),String(fold.value)],
+      options.push([t('规则模板','Template'),active.value||'—'],[t('金额容差','Tolerance'),tolerance.value/100],[t('忽略大小写','Ignore case'),String(fold.value)],
         [t('差额','Difference'),t('收款减订单，仅计算一对一的有效金额','Payment minus order for valid one-to-one pairs only')]);
       const book=report(ExcelJS,result.value,names.value,labels.value,notes,options,t);
+      addMonthlySheets(book,summary.value,period.value,types.value,t,result.value,labels.value,notes);
       const blob=new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-      a.download='SheetMatch-'+(sample.value?'Sample-':'')+new Date().toISOString().slice(0,10)+'.xlsx';
+      a.download='SheetMatch-'+(sample.value?'Sample-':'')+ (period.value||('Batch-'+new Date().toISOString().slice(0,10)))+'.xlsx';
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{error.value=t('导出失败，请拆分文件后重试。','Export failed. Split the files and retry.')}
     finally{busy.value=''}
   }
   const pickFile=i=>document.getElementById('file'+i).click();
-  return {pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,select,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
+  return {resetView,period,active,templates,presetName,templateError,templateDlg,fileDlg,sideIndex,staged,fileError,notice,dates,summary,monthOptions,exportOK,openBatch,commitBatch,openTemplates,existing,savePreset,removePreset,applyPreset,pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
 }}).mount('#app');
 
 })();</script><!--

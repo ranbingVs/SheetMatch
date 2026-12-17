@@ -32,14 +32,14 @@ export function reconcile(sheets, maps, tolerance, fold) {
     for (const row of sheet.rows) {
       const parts = keys.map(k=> String(row.cells[k] ?? '').trim());
       const blank = parts.includes('');
-      const id = blank ? i+'#'+row.line : JSON.stringify(fold?parts.map(s=>s.toLowerCase()):parts);
+      const id = blank ? i+'#'+(row.source??0)+'#'+row.line : JSON.stringify(fold?parts.map(s=>s.toLowerCase()):parts);
       let item = byId.get(id);
       if (!item) {
         item = {key:parts.map(x=>x||'∅').join(' / '), parts, sides:[[],[]], blank};
         byId.set(id,item);
       }
       const raw = row.cells[amount];
-      item.sides[i].push({line:row.line, key:parts.join(' / '), raw, value:cents(raw)});
+      item.sides[i].push({file:row.file,tab:row.tab,day:row.day,dateRaw:row.dateRaw,line:row.line, key:parts.join(' / '), raw, value:cents(raw)});
     }
   });
   const rows = Array.from(byId.values());

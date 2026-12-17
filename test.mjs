@@ -66,3 +66,41 @@ test('100,000 pairs reconcile without dropping a record',()=>{
   const result=run(rows,rows);
   assert.equal(result.counts.match,100000);
 });
+import {combine,describeMap,mapByName,batchDates,summarize,demoParts,isoDay,addMonthlySheets} from './src/batch.mjs';
+test('date validity, boundaries, and locale',()=>{
+  assert.equal(isoDay('2024年2月29日'),'2024-02-29');
+  assert.equal(isoDay('2025-02-29'),'');
+  assert.equal(isoDay('2026/1/2 10:30:20'),'2026-01-02');
+  assert.equal(isoDay('10/12/2026'),'');
+});
+test('saved mapping follows column names and detects missing headers',()=>{
+  const rule=describeMap(['a','b','c','d'],{keys:[1,3],amount:0,date:2});
+  assert.deepEqual(mapByName(['d','a','c','b'],rule),{keys:[3,0],amount:1,date:2});
+  assert.equal(mapByName(['a','b','c'],rule),null);
+});
+test('same row number in different sources with blank id is not a match',()=>{
+  const a=['a','b'].map(name=>({name,idx:0,sheets:[{name:'S',...table([['ID','Amount'],['',4]])}]}));
+  const f=combine(a,0,null,t);
+  assert.equal(reconcile([f],[f.map],0,false).counts.invalid,2);
+});
+test('month filters independent dates and groups reordered sheets',async()=>{
+  const files=[0,1].map(i=>combine(demoParts(i),i,null,t));
+  const summary=summarize(batchDates(files),files,'2026-11');
+  assert.deepEqual(summary.totals,[1149777,1039628]);
+  assert.equal(summary.other,4);
+  const result=reconcile(summary.tables,files.map(f=>f.map),0,false);
+  assert.equal(result.counts.match,12);
+  const wb=report(ExcelJS,result,['Orders','Paid'],{},()=>'',[],t);
+  addMonthlySheets(wb,summary,'2026-11',['Orders','Paid'],t,result,{},()=>'');
+  const copy=new ExcelJS.Workbook();await copy.xlsx.load(await wb.xlsx.writeBuffer());
+  assert.equal(copy.getWorksheet('Review queue').rowCount,9);
+  assert.equal(copy.getWorksheet('Monthly summary').getCell('B5').value,0.6);
+});
+test('invalid dates excluded from month remain in whole batch',()=>{
+  const files=[0,1].map(i=>combine(demoParts(i),i,null,t));
+  files[1].rows[0].cells[files[1].map.date]='broken';
+  const data=batchDates(files),summary=summarize(data,files,'2026-11');
+  assert.equal(summary.excluded.length,1);
+  assert.equal(summary.tables[1].rows.length,18);
+  assert.equal(summarize(data,files,'').tables[1].rows.length,21);
+});

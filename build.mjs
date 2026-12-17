@@ -7,7 +7,7 @@ const write=(p,s)=>fs.writeFileSync(p,s);
 const {code}=compile(read('src/view.html'),{mode:'function',prefixIdentifiers:true,hoistStatic:true});
 const libs=['vue/dist/vue.runtime.global.prod.js','papaparse/papaparse.min.js','exceljs/dist/exceljs.min.js'];
 const source=libs.map(l=>read('node_modules/'+l).replace(/\/\/# sourceMappingURL=.*$/gm,'')).join('\n;\n');
-const logic=['src/core.mjs','src/io.mjs','src/app.js'].map(f=>read(f).replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n');
+const logic=['src/core.mjs','src/io.mjs','src/batch.mjs','src/app.js'].map(f=>read(f).replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n');
 const notices=['vue','papaparse','exceljs'].map(l=>l+'\n'+read('node_modules/'+l+'/LICENSE')).join('\n\n');
 const app='(function(){const render=(function(Vue){'+code+'})(Vue);\n'+logic+'\n})();';
 const script=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
@@ -18,3 +18,9 @@ write('docs/index.html',html);
 write('THIRD_PARTY.txt',notices);
 for(const [n,d] of [['orders',sampleOrders],['payments',samplePayments]])write('samples/'+n+'.csv',Papa.unparse(d));
 console.log('Built docs/index.html ('+Buffer.byteLength(html)+' bytes)');
+import {demoParts} from './src/batch.mjs';
+fs.mkdirSync('samples/batch',{recursive:true});
+for(const i of [0,1])for(const p of demoParts(i)){
+  const s=p.sheets[0];
+  write('samples/batch/'+p.name,Papa.unparse([s.headers,...s.rows.map(r=>r.cells)]));
+}

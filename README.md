@@ -1,46 +1,37 @@
-# SheetMatch
+# SheetMatch 0.2 · Monthly reconciliation for Excel and CSV
 
-Compare order and payment spreadsheets in your browser. Find missing receipts, amount differences and duplicate IDs, then export a color-coded Excel report. No sign-up, backend or file upload.
+Compare order and payment exports from multiple spreadsheets. Save a mapping, select a month, and export a review queue with source files and row numbers. The app runs in your browser without uploading your records.
 
-**[Try the live demo](https://ranbingvs.github.io/SheetMatch/)** · **[Download for offline use](https://github.com/ranbingVs/SheetMatch/releases/latest/download/SheetMatch.html)** · [中文说明](#中文说明)
+**[Try the demo · 在线试用](https://ranbingvs.github.io/SheetMatch/)** · [Offline HTML · 离线版](https://github.com/ranbingVs/SheetMatch/releases/latest/download/SheetMatch.html) · [Sample workbook · 示例月报](https://github.com/ranbingVs/SheetMatch/releases/download/v0.2.0/SheetMatch-Sample-2026-11.xlsx) · [English guide](#monthly-reconciliation)
 
-![SheetMatch showing a sample of 20 groups, eight to review](preview.png)
+打开示例，点击「8 组待核对」，查看订单 SO-10483 的 30.00 差额，再点「生成月报」。离线使用时，下载 SheetMatch.html 后双击打开，无需安装或登录。右上角可切换中英文。
 
-## Try it in a minute
+![Batch workspace](preview.png)
 
-1. Open the demo and select **8 to review**. Open **SO-10483** to see the order for 459.90 and the payment of 429.90. The difference is −30.00.
-2. Open **SO-10485**. Two payments share an ID. Check the original rows before deciding whether this is a duplicate or a split payment.
-3. In **Rules**, set the tolerance to 0.01. One additional group now matches.
-4. Choose **Export report**. The workbook contains a summary of the rules and counts, **all** results regardless of filters, and the source keys, amounts and record numbers for each group.
+## 每月使用
 
-To try your own data, import an order file on the left and payments on the right. The first real import clears both samples. Check the worksheet, key and amount columns on each side. If IDs repeat across stores, choose Store as a second key on both sides. Try the included [orders](samples/orders.csv) and [payments](samples/payments.csv) first.
+1. 在订单侧一次多选本月订单文件，在收款侧多选相应的收款文件。每个工作簿选一个可见工作表，确认合并。点击文件名查看清单、追加或移除文件。同侧文件按共同表头对齐，允许列顺序不同。避免选取日期范围重叠的重复导出。
+2. 核实订单号、金额、日期字段。可用「匹配规则」设置第二字段、容差或忽略大小写。若订单号有前导零或超过 15 位，先在 Excel 中保存为文本。日期建议使用 YYYY-MM-DD。支持 Excel 日期、四位年开头的年月日及对应时间戳。公式只读缓存结果。
+3. 首次打开「规则模板」，取名并保存。以后使用同一浏览器和同一路径打开工具，导入文件后套用。模板保存两侧字段名、匹配选项和容差，不保存文件、账单、月份或工作表选择。更换浏览器、移动本地文件、清理站点数据或使用隐私模式可能使模板不可用。
+4. 在报表期间选择月份，再点「生成月报」。按订单日和收款日分别筛选，跨月收款可能只显示在一侧。无效日期另列。选「全部日期」可核对整个批次。没有日期字段时只支持整批对账。
+5. 报告包括概览、对账结果、可追溯到工作表与行号的来源明细、每日汇总、文件清单和待处理清单。有日期异常时，按月报告另附日期异常表。
 
-## What the numbers mean
+原始金额合计含重复行，跳过无法解析的金额。原始合计的差值不能用作欠款结论。差额按有效的一对一收款金额减订单金额计算。重复键保留明细，不自动相加。单一币种，最多两位小数，金额示例 1,234.56。每文件最多 25 MB，每侧合并不超过 10 万行，每表最多 300 列。大文件建议分批，导出上限取决于浏览器可用内存。
 
-- Difference = payment − order. Values use integer cents. Use **one currency** with a decimal point, at most two decimals and optional thousands commas. Currency symbols are ignored. No currency conversion or fee adjustments.
-- One-to-one matches only. Duplicate keys are held for review, never summed. Missing keys do not match. Blank or invalid amounts are flagged. A row with multiple issues can be counted in only one group status.
-- Keys are trimmed and case-sensitive by default. Keep long IDs or leading zeros as text in your source workbook. Excel formulas use stored results only. Recalculate and save first.
-- XLSX, CSV or TSV with headers in the first nonempty row. Visible worksheets only. Maximum 25 MB per file, 100,000 rows and 300 columns per sheet. Large imports and Excel exports depend on available browser memory. Split large files. CSV record numbers count records, including the header, not physical lines inside quoted fields.
-- Use the results as a review aid. Check your source data before acting on a discrepancy.
+## Monthly reconciliation
 
-## Privacy and feedback
+Open `docs/index.html` locally. Select multiple files on each side and one visible worksheet per file. Columns with matching names are aligned even when reordered. Check your ID, amount and date fields. Add a store or other second key under Rules, then save the settings under Templates. Reuse after importing next month's files. Only field names, rule settings, template names and language are saved locally in the same browser.
 
-For sensitive work, download **SheetMatch.html** from Releases, disconnect and open it in Chrome or Edge. All dependencies are bundled. The app stores only your language preference. Reload to discard loaded files. Treat exported reports as confidential.
+Choose a reporting month and export. The two sides are filtered by their own dates. Cross-month pairs can appear on just one side. Use All dates for the entire batch. Review the exception queue and any invalid dates. Gross totals include duplicate rows and skip invalid amounts. Use one currency and two decimal places. No files are uploaded.
 
-[Report a problem or request a feature](https://github.com/ranbingVs/SheetMatch/issues). Include the browser, file type, expected result and a few **invented** rows. Never attach actual orders, customer details or account information.
+Try November 2026 in the included demo. Expect 20 groups, 12 matches, 8 to review and 37 source records. The four demo CSV files are in `samples/batch/`.
 
-## 中文说明
+## Feedback · 反馈
 
-**[在线试用](https://ranbingvs.github.io/SheetMatch/)** · **[下载单文件离线版](https://github.com/ranbingVs/SheetMatch/releases/latest/download/SheetMatch.html)**
+[Tell us what took the most time during your last reconciliation.](https://github.com/ranbingVs/SheetMatch/issues/new) Which two exports were involved, roughly how many rows did you check, and which step still required manual work? Issues are public. Use invented examples only. Do not share real invoices, order numbers, bank information or customer details.
 
-下载后双击 HTML 文件即可使用，无需安装。右上角切换中英文。选择「8 组待核对」可只看异常，点击订单可查看两张表的原始记录序号和金额。
-
-1. 分别导入订单和收款表。支持 XLSX、CSV、TSV，首个非空行作为表头。选择工作表并确认匹配字段和金额字段。长订单号请以文本格式保存。
-2. 同一订单号跨门店复用时，在「匹配规则」中把门店设为第二字段。容差默认零，按差额绝对值判断，包含边界。
-3. 差额为收款减去订单金额。只核对同一币种、最多两位小数的金额，不处理汇率或手续费。重复键不自动求和，空键不互相匹配，公式仅读取缓存值。
-4. 导出 Excel 后核对「概览」「对账结果」「来源明细」。筛选不影响导出范围。示例应有 12 组匹配、3 组差额、2 组仅订单、2 组仅收款和 1 组重复。
-5. 单文件上限 25 MB，每表最多 10 万行、300 列。大文件建议分批。请使用可信文件，报告需要人工复核。反馈问题时请使用虚构数据。
+欢迎通过 [GitHub Issues](https://github.com/ranbingVs/SheetMatch/issues/new) 告诉我们你每月核对哪两种报表、大约多少行，以及哪一步最耗时。反馈公开可见，请只使用虚构数据。
 
 ## Development
 
-Use Node.js 20 or newer. Run `npm ci --ignore-scripts`, `npm test`, then `npm run build`. The output in `docs/index.html` is the full offline app. No server is required. The same build regenerates the two demo CSVs. Source is under `src/`. See [third-party notices](THIRD_PARTY.txt).
+Use Node.js 20 or newer. Run `npm ci --ignore-scripts`, `npm test`, then `npm run build`. The result is a standalone HTML file including all runtime dependencies. See [third-party notices](THIRD_PARTY.txt).

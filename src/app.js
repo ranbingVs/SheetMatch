@@ -24,28 +24,87 @@ createApp({components:{Icon},render,setup(){
     {all:'All',match:'Matched',diff:'Difference',left:'Orders only',right:'Payments only',dup:'Duplicates',invalid:'Invalid'}));
   const files=ref([null,null]),sample=ref(false),busy=ref(''),error=ref(''),hover=ref(-1),filter=ref('all'),query=ref(''),page=ref(1),per=ref(10);
   const ruleDlg=ref(null),detailDlg=ref(null),helpDlg=ref(null),item=shallowRef(null),draft=ref({}),tolerance=ref(0),fold=ref(false);
-  const sheet=i=>files.value[i]?.sheets[files.value[i].idx];
-  function select(i,idx){
-    const file=files.value[i];file.idx=idx;
-    file.map=guess(sheet(i).headers,i);
-    files.value[1-i]?.map.keys.splice(1);
-    resetView();
-  }
-  function resetView(){filter.value='all';query.value='';page.value=1;error.value=''}
-  function clear(){files.value=[null,null];sample.value=false;tolerance.value=0;fold.value=false;resetView()}
+
+  const period=ref(''),active=ref(''),templates=ref([]),presetName=ref(''),templateError=ref(''),templateDlg=ref(null);
+  const fileDlg=ref(null),sideIndex=ref(0),staged=ref([]),fileError=ref(''),notice=ref('');
+  const storageKey='sheetmatch.rules.v2';
+  try{const data=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(data))templates.value=data}catch{}
+  const sheet=i=>files.value[i];
+  const dates=computed(()=>batchDates(files.value));
+  const mappingError=computed(()=>files.value.some(f=>{
+    if(!f)return false;
+    const {keys,amount,date}=f.map;
+    return keys.includes(amount)||(date>=0&&(keys.includes(date)||date===amount));
+  }));
+  const summary=computed(()=>files.value.includes(null)||mappingError.value ? null : summarize(dates.value,files.value,period.value));
+  const result=computed(()=>summary.value?reconcile(summary.value.tables,files.value.map(f=>f.map),tolerance.value,fold.value):null);
+  const monthOptions=computed(()=>dates.value.ready?dates.value.months:[]);
+  const exportOK=computed(()=>!!result.value&&!busy.value&&summary.value.totals.every(n=>n!=null)&&summary.value.sources.every(s=>s.total!=null)&&summary.value.days.every(d=>d.amount.every(n=>n!=null)));
+  function resetView(){filter.value='all';query.value='';page.value=1;error.value='';notice.value=''}
+  function clear(){files.value=[null,null];sample.value=false;period.value='';active.value='';tolerance.value=0;fold.value=false;resetView()}
   function example(){
     clear();sample.value=true;
-    files.value=[sampleOrders,samplePayments].map((rows,i)=>{
-      const tab=table(rows);
-      return {name:['orders.csv','payments.csv'][i],idx:0,sheets:markRaw([{name:'CSV',...tab}]),map:guess(tab.headers,i)};
-    });
+    files.value=[0,1].map(i=>prepare(demoParts(i),i,null));
+    period.value='2026-11';
+  }
+  function prepare(parts,i,prev){
+    const f=combine(parts,i,prev,t);
+    if(f){
+      markRaw(f.rows);markRaw(f.parts);
+      if(!prev&&[...f.map.keys,f.map.amount].includes(f.map.date))f.map.date=-1;
+    }
+    return f;
+  }
+  function openBatch(i,parts=files.value[i]?.parts||[]){
+    sideIndex.value=i;
+    staged.value=parts.map(p=>({...p,sheets:markRaw(p.sheets)}));
+    fileError.value='';
+    fileDlg.value.showModal();
+  }
+  function commitBatch(){
+    const i=sideIndex.value,parts=staged.value.map(p=>({name:p.name,idx:p.idx,sheets:p.sheets}));
+    try{
+      if(!parts.length&&!files.value[i]){fileDlg.value.close();return}
+      const replacingSample=sample.value&&staged.value.some(p=>p.real);
+      const prev=replacingSample?null:files.value[i];
+      const combined=prepare(parts,i,prev);
+      if(replacingSample)clear();
+      files.value[i]=combined;
+      if(!combined){files.value[1-i]?.map.keys.splice(1);active.value=''}
+      if(!monthOptions.value.includes(period.value))period.value='';
+      resetView();fileDlg.value.close();staged.value=[];
+    }catch(e){fileError.value=e.message}
+  }
+  function openTemplates(){presetName.value=active.value;templateError.value='';templateDlg.value.showModal()}
+  function persist(list){
+    try{localStorage.setItem(storageKey,JSON.stringify(list));templates.value=list;return true}
+    catch{templateError.value=t('当前浏览器禁止保存。请在普通窗口中打开。','Storage unavailable. Try a regular browser window.');return false}
+  }
+  const existing=computed(()=>templates.value.some(r=>r.name===presetName.value.trim()));
+  function savePreset(){
+    const name=presetName.value.trim();
+    if(!name||!result.value)return;
+    const preset={name,tol:tolerance.value,fold:fold.value,maps:files.value.map(f=>describeMap(f.headers,f.map))};
+    if(!persist([preset,...templates.value.filter(r=>r.name!==name)]))return;
+    active.value=name;notice.value=t('规则已保存到本机。','Rules saved locally.');templateDlg.value.close();
+  }
+  function removePreset(n){
+    if(!confirm(t('从本机删除模板「','Remove local template “')+n+t('」？','”?')))return;
+    if(persist(templates.value.filter(r=>r.name!==n))&&active.value===n)active.value='';
+  }
+  function applyPreset(p){
+    if(!files.value.every(Boolean))return;
+    const maps=files.value.map((f,i)=>mapByName(f.headers,p.maps[i]));
+    if(maps.includes(null)){
+      const missing=files.value.flatMap((f,i)=>[...p.maps[i].keys,p.maps[i].amount,p.maps[i].date].filter(k=>k!=null&&!f.headers.includes(k)).map(k=>types.value[i]+' · '+k));
+      templateError.value=t('无法套用，缺少字段：','Missing columns: ')+missing.join(', ');
+      return;
+    }
+    files.value.forEach((f,i)=>f.map=maps[i]);
+    tolerance.value=p.tol;fold.value=p.fold;active.value=p.name;period.value='';
+    resetView();notice.value=t('模板已应用，请确认报表月份。','Rules applied. Check the reporting month.');templateDlg.value.close();
   }
   example();
-  const mappingError=computed(()=>files.value.some(f=>f && f.map.keys.includes(f.map.amount)));
-  const result=computed(()=>{
-    if(files.value.includes(null)||mappingError.value)return null;
-    return reconcile([sheet(0),sheet(1)],files.value.map(f=>f.map),tolerance.value,fold.value);
-  });
   const shown=computed(()=>{
     const q=query.value.trim().toLowerCase();
     return result.value?.rows.filter(r=>(filter.value==='all'||filter.value===r.status||(filter.value==='review'&&r.status!=='match'))&&(!q||r.search.includes(q)))||[];
@@ -66,22 +125,33 @@ createApp({components:{Icon},render,setup(){
   };
   function info(r){item.value=r;detailDlg.value.showModal()}
   const paint=()=>new Promise(resolve=>setTimeout(resolve,35));
+
   async function load(i,list){
     hover.value=-1;if(busy.value||!list?.length)return;
     const inputs=Array.from(list);
-    if(inputs.length>2){error.value=t('请一次选择一到两个文件。','Choose one or two files.');return}
-    busy.value=t('正在读取表格…','Reading files…');error.value='';
+    const editing=fileDlg.value.open;
+    const existing=editing?[...staged.value]:sample.value?[]:[...(files.value[i]?.parts||[])];
+    busy.value=t('正在读取表格…','Reading files…');error.value='';fileError.value='';
+    let name='';
     try{
-      await paint();
-      const ready=[];
-      for(const f of inputs)ready.push({name:f.name,sheets:markRaw(await readSheets(f,ExcelJS,Papa,t)),idx:0});
-      if(sample.value||ready.length===2)clear();
-      for(let j=0;j<ready.length;j++){
-        const dest=(i+j)%2;
-        files.value[dest]=ready[j];select(dest,0);
+      const combined=[...existing];
+      for(const f of inputs){
+        name=f.name;
+        if(combined.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error(t('此侧已有同名文件。请先移除或重命名。','File name already present on this side. Remove it first or rename it.'));
+        busy.value=t('正在读取 ','Reading ')+name;
+        await paint();
+        const sheets=markRaw(await readSheets(f,ExcelJS,Papa,t));
+        combined.push({name,sheets,idx:0,real:true});
       }
-    }catch(e){error.value=t('导入失败。','Import failed. ')+(e.message?.includes('xlsx')||/[\u4e00-\u9fff]|^Use |^Check |^Include |^Split |^Worksheet/.test(e.message)?e.message:t('请检查文件格式、编码或密码保护。','Check the file format, encoding or password protection.'))}
-    finally{busy.value=''}
+      if(editing)staged.value=combined;
+      else{
+        openBatch(i,combined);
+        if(inputs.length===1&&combined.length===1&&combined[0].sheets.length===1)commitBatch();
+      }
+    }catch(e){
+      const msg=name+' · '+(e.message||t('无法读取','Could not read file'));
+      if(editing)fileError.value=msg;else error.value=msg;
+    }finally{busy.value=''}
   }
   function rules(){
     draft.value={tol:(tolerance.value/100).toFixed(2),fold:fold.value,extra:files.value.map(f=>f?.map.keys[1]??-1)};
@@ -91,36 +161,37 @@ createApp({components:{Icon},render,setup(){
     let d=draft.value;const n=cents(d.tol);
     if(n==null||n<0||!d.extra)return false;
     if(d.extra.every(k=>k===-1))return true;
-    return d.extra.every((k,i)=>k>=0 && files.value[i] && k!==files.value[i].map.keys[0] && k!==files.value[i].map.amount);
+    return d.extra.every((k,i)=>k>=0 && files.value[i] && k!==files.value[i].map.keys[0] && k!==files.value[i].map.amount && k!==files.value[i].map.date);
   });
   function apply(){
     if(!valid.value)return;
     tolerance.value=cents(draft.value.tol);fold.value=draft.value.fold;
     files.value.forEach((f,i)=>{if(f) f.map.keys=[f.map.keys[0],draft.value.extra[i]].filter(k=>k>=0)});
-    resetView();ruleDlg.value.close();
+    active.value="";resetView();ruleDlg.value.close();
   }
-  function changed(){files.value.forEach(f=>f?.map.keys.splice(1));resetView()}
+  function changed(){active.value="";period.value="";files.value.forEach(f=>f?.map.keys.splice(1));resetView()}
   async function download(){
-    if(!result.value||busy.value)return;
+    if(!exportOK.value)return;
     busy.value=t('正在生成 Excel 报告…','Building workbook…');error.value='';
     try{
       await paint();
       const options=[[t('数据来源','Dataset'),sample.value?t('模拟数据','Sample'):t('本地文件','Local files')]];
       files.value.forEach((f,i)=>{
         const s=sheet(i);
-        options.push([types.value[i],f.name+' / '+s.name],[types.value[i]+t('行数',' rows'),s.rows.length],
+        options.push([types.value[i]+t('文件数',' files'),f.parts.length],[t('日期字段','Date field'),s.headers[f.map.date]||'—'],[types.value[i]+t('行数',' rows'),s.rows.length],
         [t('匹配字段','Key fields'),f.map.keys.map(k=>s.headers[k]).join(' / ')],[t('金额字段','Amount field'),s.headers[f.map.amount]]);
       });
-      options.push([t('金额容差','Tolerance'),tolerance.value/100],[t('忽略大小写','Ignore case'),String(fold.value)],
+      options.push([t('规则模板','Template'),active.value||'—'],[t('金额容差','Tolerance'),tolerance.value/100],[t('忽略大小写','Ignore case'),String(fold.value)],
         [t('差额','Difference'),t('收款减订单，仅计算一对一的有效金额','Payment minus order for valid one-to-one pairs only')]);
       const book=report(ExcelJS,result.value,names.value,labels.value,notes,options,t);
+      addMonthlySheets(book,summary.value,period.value,types.value,t,result.value,labels.value,notes);
       const blob=new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-      a.download='SheetMatch-'+(sample.value?'Sample-':'')+new Date().toISOString().slice(0,10)+'.xlsx';
+      a.download='SheetMatch-'+(sample.value?'Sample-':'')+ (period.value||('Batch-'+new Date().toISOString().slice(0,10)))+'.xlsx';
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{error.value=t('导出失败，请拆分文件后重试。','Export failed. Split the files and retry.')}
     finally{busy.value=''}
   }
   const pickFile=i=>document.getElementById('file'+i).click();
-  return {pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,select,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
+  return {resetView,period,active,templates,presetName,templateError,templateDlg,fileDlg,sideIndex,staged,fileError,notice,dates,summary,monthOptions,exportOK,openBatch,commitBatch,openTemplates,existing,savePreset,removePreset,applyPreset,pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
 }}).mount('#app');
