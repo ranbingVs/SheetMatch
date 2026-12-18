@@ -1,11 +1,15 @@
 <div :lang="lang==='zh'?'zh-CN':'en'">
 <header><nav>
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#103f52" d="M2 8a5 5 0 0 1 5-5h21v10H12v10L2 33z"/><path fill="#0caa89" d="M34 28a5 5 0 0 1-5 5H8V23h16V13L34 3z"/><path fill="#0caa89" d="M15 16h6v4h-6z"/></svg>SheetMatch <small class="ver">0.2</small></div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#103f52" d="M2 8a5 5 0 0 1 5-5h21v10H12v10L2 33z"/><path fill="#0caa89" d="M34 28a5 5 0 0 1-5 5H8V23h16V13L34 3z"/><path fill="#0caa89" d="M15 16h6v4h-6z"/></svg>SheetMatch <small class="ver">0.3</small></div>
   <span class="secure"><Icon name="shield"/>{{t('数据仅在本机处理','Files stay on your device')}}</span>
-  <button class="quiet guide" @click="helpDlg.showModal()"><Icon name="info"/>{{t('使用说明','Guide')}}</button>
+  <button v-if="tool==='recon'" class="quiet guide" @click="helpDlg.showModal()"><Icon name="info"/>{{t('使用说明','Guide')}}</button>
   <button class="quiet" @click="lang=lang==='zh'?'en':'zh'"><Icon name="globe"/>{{t('English','中文')}}</button>
 </nav></header>
-<main>
+<div class="rail"><div role="navigation">
+  <button v-for="tab in tools" :key="tab.id" :class="{current:tool===tab.id}" :aria-current="tool===tab.id?'page':undefined" @click="go(tab.id)"><Icon :name="tab.id"/>{{tab.name}}</button>
+</div></div>
+<!--STUDIO-->
+<main v-show="tool==='recon'">
 <div class="top">
   <div class="heading"><h1>{{t('批量对账','Batch reconciliation')}}</h1><span v-if="sample" class="sample">{{t('示例数据','Sample data')}}</span></div>
   <div class="tools">

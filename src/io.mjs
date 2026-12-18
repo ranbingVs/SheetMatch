@@ -1,22 +1,34 @@
 import {table,statuses} from './core.mjs';
 
-function plain(v,format){
+function plain(v,format,keepTime=false){
   if(v==null) return '';
-  if(v instanceof Date) return v.toISOString().slice(0,10);
+  if(v instanceof Date){
+    const iso=v.toISOString();
+    return keepTime&&!iso.endsWith('T00:00:00.000Z')?iso.replace('T',' ').replace(/(?:\.000)?Z$/,''):iso.slice(0,10);
+  }
   if(typeof v==='number' && Number.isInteger(v) && /^0{2,30}$/.test(format||'')) return String(v).padStart(format.length,'0');
   if(typeof v!=='object') return v;
   if(v.richText) return v.richText.map(x=>x.text).join('');
-  if(v.formula || v.sharedFormula) return plain(v.result,format);
+  if(v.formula || v.sharedFormula) return plain(v.result,format,keepTime);
   if(v.error) return '';
   return v.text??'';
 }
-export async function readSheets(file,ExcelJS,Papa,t){
+export async function readSheets(file,ExcelJS,Papa,t,studioMode=false){
   if(file.size>25*1024*1024) throw Error(t('文件超过 25 MB，请先拆分。','Split files larger than 25 MB.'));
   const buf=await file.arrayBuffer();
   const sheets=[];
   function add(name,rows){
+    if(studioMode){
+      const first=rows.findIndex(r=>r?.some(v=>v!=null&&String(v).trim()));
+      if(first>=0){
+        let max=0;
+        for(const r of rows)if(r)max=Math.max(max,r.length);
+        if(max>300)throw Error(t('超过 300 列','Over 300 columns'));
+        rows[first].length=max;
+      }
+    }
     const data=table(rows);
-    if(!data||!data.rows.length||data.headers.length<2) return;
+    if(!data||!data.rows.length||data.headers.length<(studioMode?1:2)) return;
     if(data.rows.length>100000 || data.headers.length>300)
       throw Error(t('请拆分至每表 10 万行、300 列以内。','Split each sheet into at most 100,000 rows and 300 columns.'));
     sheets.push({name,...data});
@@ -31,7 +43,7 @@ export async function readSheets(file,ExcelJS,Papa,t){
         let row=[];
         r.eachCell((cell,j)=>{
           if(j>300) throw Error(t('工作表超过 300 列。','Worksheet exceeds 300 columns.'));
-          row[j-1]=plain(cell.value,cell.numFmt);
+          row[j-1]=plain(cell.value,cell.numFmt,studioMode);
         });
         rows[n-1]=row;
       });
@@ -44,11 +56,11 @@ export async function readSheets(file,ExcelJS,Papa,t){
       const enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
       str=new TextDecoder(enc,{fatal:true}).decode(buf);
     }catch{str=new TextDecoder('gb18030',{fatal:true}).decode(buf)}
-    const parsed=Papa.parse(str,{delimitersToGuess:[',','\t',';','|'],skipEmptyLines:false});
-    if(parsed.errors.length) throw Error(t('CSV 格式异常，请检查分隔符或引号。','Check your CSV delimiter and quotation marks.'));
+    const parsed=Papa.parse(str,{delimiter:/\.tsv$/i.test(file.name)?'\t':undefined,delimitersToGuess:[',','\t',';','|'],skipEmptyLines:false});
+    if(parsed.errors.some(e=>!studioMode||e.code!=='UndetectableDelimiter')) throw Error(t('CSV 格式异常，请检查分隔符或引号。','Check your CSV delimiter and quotation marks.'));
     add('CSV',parsed.data);
   }else throw Error(t('仅支持 .xlsx、.csv 或 .tsv，旧版 .xls 请另存为 .xlsx。','Use .xlsx, .csv or .tsv. Save old .xls files as .xlsx first.'));
-  if(!sheets.length) throw Error(t('未找到有效工作表。首行需含至少两列表头，下方需有数据。','Include two or more headers on the first row and at least one data row.'));
+  if(!sheets.length) throw Error(studioMode?t('未找到有效工作表。请检查表头和数据行。','Include a header and at least one data row.'):t('未找到有效工作表。首行需含至少两列表头，下方需有数据。','Include two or more headers on the first row and at least one data row.'));
   return sheets;
 }
 

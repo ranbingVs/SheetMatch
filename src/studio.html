@@ -1,0 +1,167 @@
+<main class="studio" v-if="tool!=='recon'">
+<div class="top"><div><div class="heading"><h1>{{heading}}</h1><span class="sample" v-if="demo&&tool!=='pdf'">{{t('示例数据','Sample data')}}</span></div><p>{{lead}}</p></div>
+  <div class="tools">
+    <button v-if="tool==='flow'" @click="recipeDialog"><Icon name="flow"/>{{t('我的流程','Workflows')}} · {{saved.length}}</button>
+    <button v-if="tool!=='flow'&&preview.data" @click="sendToFlow">{{t('送入工作流','Send to workflow')}} <Icon name="right"/></button>
+    <button class="primary" id="studio-download" :disabled="!validOutput" @click="saveOutput"><Icon name="export"/>{{tool==='flow'?t('运行并导出','Run & export'):t('导出','Export')}} {{wantZip?'ZIP':fmt.format.toUpperCase()}}</button>
+  </div>
+</div>
+<div class="studio-layout">
+<aside>
+<section>
+<div class="between"><h2>{{tool==='pdf'?t('PDF 文件','PDF file'):t('数据源','Inputs')}}</h2>
+  <button class="lite" v-if="tool==='pdf'?pdfDoc:uploaded.length" @click="clearStudio">{{t('清空','Clear')}}</button>
+  <button v-else-if="tool==='pdf'" class="lite" @click="tryPDF">{{t('试用示例','Try sample')}}</button><button v-else class="lite" @click="exampleStudio">{{t('载入示例','Load sample')}}</button>
+</div>
+<input hidden ref="uiFile" id="studio-file" type="file" :multiple="tool!=='pdf'" :accept="tool==='pdf'?'.pdf':'.csv,.xlsx,.tsv'" @change="importTools($event.target.files,appendMode);$event.target.value=''">
+<button class="ingest" :class="{over:dragging}" @click="choose(false)" @dragover.prevent="dragging=true" @dragleave="dragging=false" @drop.prevent="importTools($event.dataTransfer.files,false)">
+<Icon name="upload"/><span>{{tool==='pdf'?t('选择或拖入 PDF','Select or drop a PDF'):t('选择或拖入文件','Select or drop files')}}<small>{{tool==='pdf'?t('文字型 PDF · 25 MB','Text PDF · 25 MB'):t('多选替换 · XLSX / CSV / TSV','Replace all · XLSX / CSV / TSV')}}</small></span>
+</button>
+<template v-if="tool!=='pdf'">
+<div class="inputs">
+  <div v-for="(f,i) in uploaded" :key="f.name" class="file-line">
+    <div class="file-name"><b>{{tool==='compare'&&i<2?(i===0?t('旧','A'):t('新','B')):i+1}}</b><strong :title="f.name">{{f.name}}</strong><small>{{sheetList[i].rows.length}}{{t(' 行',' rows')}}</small><button v-if="i>0&&tool!=='compare'" class="lite" @click="shiftFile(i)" :aria-label="t('上移文件','Move file up ')+f.name"><Icon name="up"/></button><button class="lite" :aria-label="t('移除','Remove ')+f.name" @click="removeInput(i)"><Icon name="x"/></button></div>
+    <select v-if="f.sheets.length>1" v-model="f.idx" @change="computeDefaults(false)" :aria-label="f.name"><option v-for="(s,j) in f.sheets" :value="j">{{s.name}}</option></select>
+  </div>
+</div>
+<div class="between" v-if="uploaded.length"><button v-if="!demo&&(tool!=='compare'||uploaded.length<2)" class="lite" @click="choose(true)">＋ {{t('追加文件','Add files')}}</button><button class="lite" v-if="tool==='compare'&&uploaded.length===2" @click="reverseFiles"><Icon name="change"/>{{t('交换新旧表','Swap sides')}}</button></div>
+<template v-if="tool!=='compare'">
+<label>{{t('多表合并方式','Merge policy')}}<select v-model="join">
+<option value="union">{{t('保留所有列，缺失留空','All columns, fill blanks')}}</option>
+<option value="shared">{{t('仅保留同名列','Shared columns only')}}</option>
+<option value="strict">{{t('列名必须一致','Require identical headers')}}</option>
+</select></label>
+<label class="check"><input type="checkbox" v-model="provenance">{{t('增加来源文件、工作表与行号','Include file, sheet and row')}}</label>
+<p v-if="provenance&&transforming">{{t('整行去重会比较来源列，请指定业务列。','When deduplicating, select business columns to exclude provenance.')}}</p>
+</template>
+</template>
+<div v-else-if="pdfDoc" class="pdf-title">{{pdfDoc.name}} · {{pdfDoc.pages.length}}{{t(' 页',' pages')}}</div>
+</section>
+<section v-if="tool==='compare'">
+<h2>{{t('比较方式','Match rows')}}</h2>
+<div class="seg"><button :class="{selected:!pref.byKey}" @click="pref.byKey=false">{{t('按行号','Row number')}}</button><button :class="{selected:pref.byKey}" @click="pref.byKey=true">{{t('按编号','Key column')}}</button></div>
+<div class="pair" v-if="pref.byKey&&uploaded.length===2">
+  <label v-for="(key,i) in ['keyA','keyB']">{{i===0?t('旧表编号','Old key'):t('新表编号','New key')}}<select v-model="pref[key]"><option v-for="h in sheetList[i].headers">{{h}}</option></select></label>
+</div>
+<label class="check"><input type="checkbox" v-model="pref.trim">{{t('忽略首尾空格','Trim values')}}</label>
+<label class="check"><input type="checkbox" v-model="pref.fold">{{t('忽略大小写','Ignore case')}}</label>
+<p>{{t('比较单元格值。新增或删除的列按列名列出。重复及空编号需人工核查。','Compare values. Column changes are listed by name. Check duplicate and empty keys manually.')}}</p>
+</section>
+<section v-if="tool==='pdf'&&pdfDoc">
+  <h2>{{t('提取范围','Extraction settings')}}</h2>
+  <div class="pair"><label>{{t('起始页','First page')}}<input type="number" min="1" :max="pdfDoc.pages.length" v-model.number="pdfConfig.from"></label><label>{{t('结束页','Last page')}}<input type="number" min="1" :max="pdfDoc.pages.length" v-model.number="pdfConfig.to"></label></div>
+  <div class="pair"><label>{{t('裁去页顶 %','Trim top %')}}<input type="number" min="0" max="99" v-model.number="pdfConfig.top"></label><label>{{t('裁去页底 %','Trim bottom %')}}<input type="number" min="0" max="99" v-model.number="pdfConfig.bottom"></label></div>
+  <label>{{t('行对齐容差','Row tolerance')}} · {{pdfConfig.dy}} pt<input type="range" min="1" max="12" v-model.number="pdfConfig.dy"></label>
+  <label>{{t('自动分列间隔','Column gap')}} · {{pdfConfig.gap}} pt<input type="range" min="2" max="42" v-model.number="pdfConfig.gap"></label>
+  <label>{{t('手动列分隔位置（可选）','Custom column breaks (%)')}}<input v-model="pdfConfig.cuts" placeholder="25, 50, 75"></label>
+  <p>{{t('按页面宽度百分比分隔。留空自动识别。','Enter percentages of page width. Leave empty for automatic detection.')}}</p>
+  <label class="check"><input type="checkbox" v-model="pdfConfig.header">{{t('首行为表头，跳过重复表头','First row as header, skip repeats')}}</label>
+  <label class="check"><input type="checkbox" v-model="pdfConfig.page">{{t('保留页码','Add page numbers')}}</label>
+</section>
+<section v-if="transforming" class="steps">
+  <div class="between"><h2>{{t('处理步骤','Steps')}}</h2><button class="lite" v-if="steps.length" @click="steps.splice(0)">{{t('全部移除','Remove all')}}</button></div>
+  <div class="nodes">
+    <article v-for="(step,i) in steps" :key="i" :class="{opened:panel===i,off:!step.enabled}" @dragover.prevent @drop.prevent="moveStep(dragStep,i)">
+      <div class="node" draggable="true" @dragstart="dragStep=i;$event.dataTransfer.setData('text/plain',String(i))" @dragend="dragStep=-1">
+        <Icon name="grip"/><button class="node-title" @click="panel=panel===i?-1:i">{{i+1}} · {{actLabels[step.kind]}}</button>
+        <small v-if="preview.log[i]?.output!=null">{{preview.log[i].input}} → {{preview.log[i].output}}</small>
+        <button class="lite" :aria-label="t('上移','Up')" :disabled="!i" @click="moveStep(i,i-1)"><Icon name="up"/></button>
+        <button class="lite" :aria-label="t('下移','Down')" :disabled="i===steps.length-1" @click="moveStep(i,i+1)"><Icon name="arrow"/></button>
+      </div>
+      <div class="configure" v-if="panel===i">
+        <div class="between"><label class="check"><input type="checkbox" v-model="step.enabled">{{t('启用','Enabled')}}</label><button class="lite" @click="steps.splice(i,1)">{{t('删除步骤','Remove step')}}</button></div>
+        <div v-if="['trim','drop','dedup','select'].includes(step.kind)">
+          <p>{{t('勾选处理列，留空表示全部。','Choose columns, or leave empty for all.')}}</p>
+          <div class="fieldtags"><label class="check" v-for="h in [...new Set([...columnList(i),...step.cols])]"><input type="checkbox" v-model="step.cols" :value="h">{{h}}</label></div>
+        </div>
+        <label v-else>{{t('字段','Column')}}<select v-model="step.col"><option v-for="h in columnList(i)">{{h}}</option></select></label>
+        <label v-if="modes[step.kind]">{{t('方式','Mode')}}<select v-model="step.mode"><option v-for="(name,id) in modes[step.kind]" :value="id">{{name}}</option></select></label>
+        <template v-if="step.kind==='trim'">
+          <label class="check"><input type="checkbox" v-model="step.trim">{{t('去首尾空格及零宽空格','Trim edges & invisible spaces')}}</label>
+          <label class="check"><input type="checkbox" v-model="step.spaces">{{t('合并连续空白','Collapse spaces')}}</label>
+          <label class="check"><input type="checkbox" v-model="step.width">{{t('统一全半角（NFKC）','Normalize Unicode (NFKC)')}}</label>
+        </template>
+        <template v-if="step.kind==='dedup'">
+          <label class="check"><input type="checkbox" v-model="step.skip">{{t('保留含空键的行','Keep rows with missing keys')}}</label>
+          <label class="check"><input type="checkbox" v-model="step.fold">{{t('忽略大小写','Ignore case')}}</label>
+        </template>
+        <template v-if="step.kind==='replace'">
+          <label>{{t('查找内容（留空只填空值）','Find (blank fills empty cells)')}}<input v-model="step.find"></label>
+          <label class="check"><input type="checkbox" v-model="step.exact">{{t('匹配整个单元格','Whole cell')}}</label>
+        </template>
+        <template v-if="step.kind==='calc'">
+          <div class="pair"><label>{{t('运算','Operator')}}<select v-model="step.mode"><option v-for="op in ['+','-','*','/']">{{op}}</option></select></label>
+          <label v-if="!step.constant">{{t('右侧字段','Second field')}}<select v-model="step.other"><option v-for="h in columnList(i)">{{h}}</option></select></label></div>
+          <label class="check"><input v-model="step.constant" type="checkbox">{{t('使用固定数字','Use a constant')}}</label>
+          <p>{{t('结果最多保留 6 位小数，无效值留空。','Up to 6 decimal places. Invalid inputs leave blanks.')}}</p>
+        </template>
+        <label v-if="step.kind==='replace'||step.kind==='calc'&&step.constant||step.kind==='filter'&&!['present','empty'].includes(step.mode)">{{t('值','Value')}}<input v-model="step.value"></label>
+        <label v-if="['rename','calc'].includes(step.kind)">{{t('新列名','New name')}}<input v-model="step.out"></label>
+      </div>
+    </article>
+  </div>
+  <div class="addstep"><select v-model="selected" :aria-label="t('选择步骤','Step type')"><option v-for="(name,id) in actLabels" :value="id">{{name}}</option></select><button @click="addStep"><Icon name="plus"/>{{t('添加','Add')}}</button></div>
+</section>
+<section v-if="tool==='flow'||wantZip">
+  <label v-if="tool==='flow'" class="check"><input v-model="makeFiles" type="checkbox">{{t('拆成多个文件后导出 ZIP','Split into ZIP on export')}}</label>
+  <template v-if="wantZip">
+    <div class="seg"><button :class="{selected:split.mode==='column'}" @click="split.mode='column'">{{t('按列分组','By column')}}</button><button :class="{selected:split.mode==='size'}" @click="split.mode='size'">{{t('固定行数','By row count')}}</button></div>
+    <label v-if="split.mode==='column'">{{t('按此列拆分','Group by')}}<select v-model="split.col"><option v-for="h in preview.data?.headers">{{h}}</option></select></label>
+    <label v-else>{{t('每个文件的数据行数','Rows per file')}}<input type="number" min="1" v-model.number="split.size"></label>
+  </template>
+</section>
+</aside>
+<div class="output">
+<section class="destination">
+  <div class="between"><h2>{{t('输出格式','Output format')}}</h2>
+    <div class="seg formats"><button v-for="f in ['xlsx','csv','json','sql']" :class="{selected:fmt.format===f}" @click="fmt.format=f">{{f.toUpperCase()}}</button></div>
+  </div>
+  <div v-if="fmt.format==='sql'" class="pair">
+    <label>{{t('数据库','Database')}}<select v-model="fmt.dialect"><option value="sqlite">SQLite</option><option value="mysql">MySQL</option><option value="mssql">SQL Server</option><option value="pg">PostgreSQL</option></select></label>
+    <label>{{t('表名','Table name')}}<input v-model="fmt.table" placeholder="orders"></label>
+  </div>
+  <label v-if="fmt.format==='csv'">{{t('分隔符 · UTF-8 BOM，公式前缀已转义','Delimiter · UTF-8 BOM, formula prefixes escaped')}}<select v-model="fmt.delimiter"><option value=",">{{t('逗号','Comma')}}</option><option value=";">{{t('分号','Semicolon')}}</option><option :value="'\t'">{{t('制表符','Tab')}}</option></select></label>
+  <p v-if="fmt.format==='sql'">{{t('仅生成 INSERT 文本，需已有目标表。执行前请先核对列类型和内容。','INSERT text only. Check the existing table, columns and values before use.')}}</p>
+  <details v-if="snippet" :open="tool==='convert'"><summary>{{t('格式预览 · 前 3 行','Output preview · first 3 rows')}}</summary><pre>{{snippet}}</pre></details>
+</section>
+<div role="alert" v-if="problem||preview.error||plan.error" class="warning">{{problem||preview.error||plan.error}}</div>
+<div v-if="statusText" class="notice">{{statusText}}</div>
+<p class="warning" v-if="preview.data?.missing?.length">{{t('以下页无可提取文字：','No extractable text on pages: ')}}{{preview.data.missing.join(', ')}}</p>
+<p class="warning" v-if="preview.log.some(l=>l.invalid)">{{t('计算异常留空单元格数','Blank calculation results')}} · {{preview.log.reduce((s,l)=>s+(l.invalid||0),0)}}</p>
+<section class="gridpanel" v-if="preview.data">
+  <div class="kpis">
+    <template v-if="tool==='compare'">
+      <div><small>{{t('修改单元格','Changed cells')}}</small><strong>{{preview.data.counts[0]}}</strong></div>
+      <div><small>{{t('新增 / 删除行','Added / removed')}}</small><strong>+{{preview.data.counts[1]}} / −{{preview.data.counts[2]}}</strong></div>
+      <div><small>{{t('重复 / 空键行','Duplicate / empty keys')}}</small><strong>{{preview.data.counts[5]}} / {{preview.data.counts[6]}}</strong></div>
+    </template>
+    <template v-else>
+      <div><small>{{tool==='pdf'?t('总页数','Pages'):t('输入行数','Input rows')}}</small><strong>{{tool==='pdf'?pdfDoc.pages.length:sourceCount}}</strong></div>
+      <div><small>{{t('输出行数','Output rows')}}</small><strong>{{preview.data.rows.length}}</strong></div>
+      <div><small>{{wantZip?t('拆分文件','Files in ZIP'):t('输出列数','Output columns')}}</small><strong>{{wantZip?(plan.files?.length||'—'):preview.data.headers.length}}</strong></div>
+    </template>
+  </div>
+  <div v-if="wantZip&&plan.files" class="fileplans"><span v-for="g in plan.files.slice(0,12)">{{g.name}}.{{fmt.format}} · {{g.rows.length}}</span><span v-if="plan.files.length>12">…</span></div>
+  <div class="between lens"><h2>{{t('结果预览','Preview')}}</h2>
+    <select v-if="tool==='compare'" v-model="category" :aria-label="t('差异类型','Change type')"><option value="">{{t('全部差异','All changes')}}</option><option v-for="(v,i) in preview.data.kinds" :value="v">{{v}} · {{preview.data.counts[i]}}</option></select>
+    <input type="search" v-model="kw" :placeholder="t('搜索结果','Search results')">
+  </div>
+  <div class="studio-scroll"><table class="sheetgrid"><thead><tr><th>#</th><th v-for="h in preview.data.headers">{{h}}</th></tr></thead><tbody>
+    <tr v-for="(row,i) in visibleRows"><td>{{(pg-1)*20+i+1}}</td><td v-for="(v,k) in row" :title="String(v??'')" :class="{old:tool==='compare'&&k===3,new:tool==='compare'&&k===4}">{{v}}</td></tr>
+  </tbody></table></div>
+  <p class="none" v-if="!filtered.length">{{tool==='compare'&&!preview.data.rows.length?t('未发现差异','No differences'):t('没有符合条件的记录','No matching rows')}}</p>
+  <footer><span>{{filtered.length}} {{t('条 · 搜索不影响导出','rows · filters only affect preview')}}</span><button @click="pg--" :disabled="pg<=1" aria-label="Previous"><Icon name="left"/></button>{{pg}} / {{totalPages}}<button @click="pg++" :disabled="pg>=totalPages" aria-label="Next"><Icon name="right"/></button></footer>
+</section>
+<section v-else-if="!preview.error" class="start"><Icon :name="tool"/><h2>{{tool==='pdf'?t('导入可选择文字的 PDF','Import a text-based PDF'):t('导入表格开始处理','Import data to begin')}}</h2><p>{{t('文件在本机处理，不会上传。','Files stay on this device.')}}</p><button @click="choose(false)">{{t('选择文件','Choose files')}}</button> <button v-if="tool==='pdf'" class="primary" @click="tryPDF">{{t('提取两页示例','Try 2-page PDF')}}</button></section>
+<div class="send" v-if="tool==='flow'&&!demo&&preview.data?.rows.length&&preview.data.headers.length>=2"><small>{{t('全部结果用于月度对账','Send full result to reconciliation')}}</small><button @click="toRecon(0)">{{t('用作订单表','Use as orders')}}</button><button @click="toRecon(1)">{{t('用作收款表','Use as payments')}}</button></div>
+<p class="footnote">{{t('各工具共用当前输入文件，原文件不会被修改。导出仅保留单元格值，不保留原格式、公式或宏。','Tools share input files. Originals stay unchanged. Export includes values only, without styles, formulas or macros.')}}</p>
+</div>
+</div>
+<dialog ref="flowBox"><div class="modal"><div class="between"><h2>{{t('我的流程','My workflows')}}</h2><button class="quiet" aria-label="Close" @click="flowBox.close()"><Icon name="x"/></button></div>
+<p>{{t('保存合并规则、步骤、条件值、拆分与输出设置。仅存于本浏览器，不保存数据行。下次导入同名列后套用。','Saves merge rules, steps, criteria, split and output settings in this browser only. Rows are not saved. Reuse with matching headers.')}}</p>
+<label>{{t('流程名称','Workflow name')}}<input type="text" maxlength="60" v-model="flowName"></label>
+<button class="primary full" :disabled="!validOutput||!flowName.trim()" @click="saveFlow">{{saved.some(f=>f.name===flowName.trim())?t('覆盖同名流程','Overwrite workflow'):t('保存当前流程','Save workflow')}}</button>
+<p v-if="saveProblem">{{saveProblem}}</p>
+<div class="preset" v-for="s in saved"><div><b>{{s.name}}</b><small>{{s.steps.length}}{{t(' 步',' steps')}} · {{s.fmt.format.toUpperCase()}}</small></div><button @click="useFlow(s)">{{t('套用','Apply')}}</button><button class="quiet" @click="delFlow(s.name)">{{t('删除','Delete')}}</button></div>
+</div></dialog>
+</main>

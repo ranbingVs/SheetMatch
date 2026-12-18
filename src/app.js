@@ -1,5 +1,15 @@
 const {createApp,ref,computed,shallowRef,watch,markRaw,h}=Vue;
 const paths={
+  recon:'M3 4h18v16H3zM3 9h18M10 9v11m3-6 2 2 3-4',
+  compare:'M3 5h7v14H3zM14 5h7v14h-7zM6 9h1m10 4h1',
+  clean:'m4 19 11-11 4 4-8 9H5zM15 3v4m-2-2h4M5 6v6m-3-3h6m10 10h4m-2-2v4',
+  split:'M12 21v-6q0-5-7-9m7 9q0-5 7-9M4 11V5h6m4 0h6v6',
+  merge:'M4 20Q4 12 12 12t8 8M12 12V3M8 7l4-4 4 4',
+  convert:'M3 8h17l-5-5M21 16H4l5 5',
+  pdf:'M5 2h10l4 5v15H5zM14 2v6h5M8 12h8m-8 4h8',
+  flow:'M3 3h7v6H3zM14 15h7v6h-7zM10 6h6a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h6',
+  plus:'M4 12h16M12 4v16',up:'M6 14l6-6 6 6',grip:'M8 5h.1M15 5h.1M8 12h.1M15 12h.1M8 19h.1M15 19h.1',
+
   shield:'M12 3 4 6v6q1 6 8 9 7-3 8-9V6Z M8.8 11.8l2.1 2.1 4.6-4.6',
   export:'M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5',
   upload:'M12 16V4 M7 9l5-5 5 5 M4 15v5h16v-5',
@@ -193,5 +203,15 @@ createApp({components:{Icon},render,setup(){
     finally{busy.value=''}
   }
   const pickFile=i=>document.getElementById('file'+i).click();
-  return {resetView,period,active,templates,presetName,templateError,templateDlg,fileDlg,sideIndex,staged,fileError,notice,dates,summary,monthOptions,exportOK,openBatch,commitBatch,openTemplates,existing,savePreset,removePreset,applyPreset,pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
+  function useResult(data,index){
+    if(files.value[index]&&!sample.value&&!confirm(t('替换对账中的当前文件？','Replace the current input on this side?')))return false;
+    const s={name:'Output',headers:data.headers.slice(),rows:data.rows.map((cells,i)=>({line:i+2,cells:cells.slice()}))};
+    const next=prepare([{name:'SheetMatch-'+(index?'payments':'orders')+'.xlsx',idx:0,sheets:[s]}],index,null);
+    if(sample.value)clear();
+    files.value[index]=next;files.value[1-index]?.map.keys.splice(1);
+    period.value='';active.value='';resetView();
+    notice.value=t('已载入工作流结果。请核对匹配列和金额列，行号指向处理后的表。','Workflow output loaded. Verify key and amount. Row numbers refer to the processed table.');
+    return true;
+  }
+  return {...studio(t,busy,useResult),resetView,period,active,templates,presetName,templateError,templateDlg,fileDlg,sideIndex,staged,fileError,notice,dates,summary,monthOptions,exportOK,openBatch,commitBatch,openTemplates,existing,savePreset,removePreset,applyPreset,pickFile,lang,t,names,types,labels,files,sample,busy,error,hover,filter,query,page,per,ruleDlg,detailDlg,helpDlg,item,draft,tolerance,fold,sheet,clear,example,mappingError,result,shown,tabs,pages,visible,notes,info,load,rules,valid,apply,changed,download,money,statuses};
 }}).mount('#app');
